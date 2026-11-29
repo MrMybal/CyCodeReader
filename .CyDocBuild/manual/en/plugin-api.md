@@ -2,10 +2,13 @@
 id: plugin-api
 title: Native plugin API
 description: Include the public ABI and exchange UTF-8 JSON.
-section: Using Reader
-order: 130
-parent: plugins
-revision: 2
+section: API reference
+order: 502
+parent: api-links
+revision: 3
+kind: api
+previous: api-links#contract
+next:
 ---
 
 ## Entry point {#contract}

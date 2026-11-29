@@ -2,10 +2,13 @@
 id: encoding
 title: Encodages et fins de ligne
 description: Convertissez un document explicitement avant de l’enregistrer.
-section: Utiliser Reader
-order: 40
+section: Travailler sur les fichiers
+order: 50
 parent: editing
-sourceRevision: 3
+sourceRevision: 4
+kind: guide
+previous: editing#encoding
+next: languages#syntax
 ---
 
 ## Convertir {#convert}

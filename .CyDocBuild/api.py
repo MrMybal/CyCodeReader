@@ -79,7 +79,7 @@ def generate():
             body = description + '\n\n' + t('These contracts describe the native service exposed by the official SDK/MCP integration. Availability depends on the configured backend, project and permissions. Consult the [common contract](doc:api-links#contract) for revisions, previews and asynchronous jobs.', 'Ces contrats décrivent le service natif exposé par l’intégration SDK/MCP officielle. La disponibilité dépend du service configuré, du projet et des autorisations. Consultez le [contrat commun](doc:api-links#contract) pour les révisions, les aperçus et les tâches asynchrones.')
             body += '\n\n## ' + t('Operations', 'Opérations') + ' {#operations}\n\n'
             body += '\n'.join('- [`' + s['name'] + '`](doc:operation-' + s['name'].replace('_', '-') + '-' + s['name'].replace('_', '-') + ') — ' + s['summary'] for s in selected)
-            front = f'id: api-{group}\ntitle: {title}\ndescription: {description}\nsection: ' + t('API and extensions', 'API et extensions') + f'\nparent: api-links\norder: {100 + index}\n' + ('sourceRevision' if fr else 'revision') + ': 2'
+            front = f'id: api-{group}\ntitle: {title}\ndescription: {description}\nsection: ' + t('API reference', 'Référence API') + f'\nparent: api-links\nprevious: api-links#contract\nnext:\nkind: api\norder: {510 + index}\n' + ('sourceRevision' if fr else 'revision') + ': 2'
             (WORK / 'manual' / locale / ('api-' + group + '.md')).write_text('---\n' + front + '\n---\n\n' + body + '\n', encoding='utf-8')
 
 

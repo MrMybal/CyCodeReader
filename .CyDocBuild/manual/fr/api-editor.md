@@ -2,9 +2,12 @@
 id: api-editor
 title: Éditeur
 description: Opérations publiques pour Éditeur.
-section: API et extensions
+section: Référence API
 parent: api-links
-order: 108
+previous: api-links#contract
+next:
+kind: api
+order: 518
 sourceRevision: 2
 ---
 

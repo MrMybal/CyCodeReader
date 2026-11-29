@@ -2,10 +2,13 @@
 id: mcp
 title: Connect an MCP client
 description: Connect by address with Free, or select a controlled or token profile.
-section: Using Reader
-order: 160
-parent: plugins
-revision: 4
+section: Configure Reader
+order: 230
+parent: settings
+revision: 5
+kind: guide
+previous: plugins#extensions
+next: api-links#contract
 ---
 
 ## Connection {#connection}

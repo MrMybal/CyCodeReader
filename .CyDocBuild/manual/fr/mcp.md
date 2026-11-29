@@ -2,10 +2,13 @@
 id: mcp
 title: Connecter un client MCP
 description: Connectez-vous par adresse avec Free, ou choisissez un profil contrôlé ou avec jeton.
-section: Utiliser Reader
-order: 160
-parent: plugins
-sourceRevision: 4
+section: Configurer Reader
+order: 230
+parent: settings
+sourceRevision: 5
+kind: guide
+previous: plugins#extensions
+next: api-links#contract
 ---
 
 ## Connexion {#connection}

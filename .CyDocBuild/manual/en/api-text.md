@@ -2,9 +2,12 @@
 id: api-text
 title: Text transforms
 description: Public operations for Text transforms.
-section: API and extensions
+section: API reference
 parent: api-links
-order: 102
+previous: api-links#contract
+next:
+kind: api
+order: 512
 revision: 2
 ---
 

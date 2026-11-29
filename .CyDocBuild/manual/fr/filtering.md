@@ -2,10 +2,13 @@
 id: filtering
 title: Filtrer menus et panneaux
 description: Réduisez les listes sans modifier les documents.
-section: Utiliser Reader
-order: 100
-parent: settings
-sourceRevision: 2
+section: Travailler sur les fichiers
+order: 90
+parent: search
+sourceRevision: 3
+kind: guide
+previous: search#results
+next:
 ---
 
 ## Filtres {#filters}

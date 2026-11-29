@@ -2,10 +2,13 @@
 id: limits
 title: Capabilities and limits
 description: Understand size, search, plugin and project boundaries.
-section: Using Reader
-order: 190
-parent: overview
-revision: 3
+section: Help and reference
+order: 310
+parent: troubleshooting
+revision: 4
+kind: guide
+previous: troubleshooting#troubleshooting
+next:
 ---
 
 ## Scope {#limits}

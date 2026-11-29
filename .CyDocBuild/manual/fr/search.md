@@ -2,10 +2,13 @@
 id: search
 title: Rechercher et remplacer
 description: Choisissez le document courant ou tous les documents ouverts.
-section: Utiliser Reader
-order: 50
-parent: overview
-sourceRevision: 4
+section: Travailler sur les fichiers
+order: 80
+parent: editing
+sourceRevision: 5
+kind: guide
+previous: editing#documents
+next: version-control#providers
 ---
 
 ## Chercher dans un document {#find}

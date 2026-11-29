@@ -1,30 +1,70 @@
 ---
 id: updates
 title: Install and update
-description: Use the portable or installed edition update flow.
-section: Using Reader
-order: 180
-parent: overview
-revision: 7
+description: Choose an edition, migrate safely and use managed updates.
+section: Help and reference
+order: 320
+parent: troubleshooting
+revision: 10
+kind: guide
+previous: troubleshooting#connections
+next:
 ---
 
 ## Editions {#updates}
 
-Extract the complete portable ZIP into a writable folder and keep `portable.flag`; its settings/cache remain in `data`. The per-user installer normally uses `%LOCALAPPDATA%/Programs/CyCodeReader` and stores preferences separately. Native chat and the console companion are included; no Python SDK installation is needed. Do not mix portable and installed directories.
+Version **0.1.11** provides Windows 10/11 x64 installers and Linux x64 packages for Ubuntu 24.04 / glibc 2.39. Linux offers an offline `.run` and a `.deb` installed from the verified local file by APT; no publisher APT repository is added. Both systems require OpenGL 3.3 for the editor. macOS has no published package.
 
-Public release builds check GitHub Releases in the background at startup by default on new installations. A newer compatible version opens the Updates panel. Use **Download update**, then **Close and install update** after reviewing the version. Existing preferences are preserved; **Updates → Check for updates at startup** enables or disables future startup checks. Manual checks remain available in this panel. There is no separate update download to choose on GitHub. Development/preparation builds may disable checks. No private GitHub credentials are collected by Reader's updater. Review the available version and checksum-verified download before accepting an update.
+Extract the complete portable ZIP into a writable folder and keep `portable.flag`; settings remain in `data/reader` and native assistant data in `data/automation`. Keep `_cyinstall/` and the complete `data/` with the program when moving it. Each portable uses its own engine and updates in place, even after relocation. Download the user **`-portable.zip`**; the published **`-portable-payload.zip`** is for the updater. Keep an independent data backup. Do not mix portable and installed directories.
 
-Portable updates use their compatible ZIP/native helper; installed editions use their installer path. Save or discard documents and close other instances when requested. Cancel preserves the running work. Application closure/restart and update acceptance are explicit actions; opening this manual never installs anything. Linux/macOS updating is not provided.
+The existing installed edition uses `%LOCALAPPDATA%/Programs/CyCodeReader`. The CyInstaller edition uses a separate, stable `%LOCALAPPDATA%/Programs/CyCodeReader-CyInstaller` directory by default. Both keep installed settings in `%LOCALAPPDATA%/CyCodeReader/reader` and native assistant profiles/jobs in `%LOCALAPPDATA%/CyCodeReader/automation`. Linux user installations use `~/.local/opt/CyCodeReader-CyInstaller` by default and keep data under `$XDG_DATA_HOME/CyCodeReader` (or `~/.local/share/CyCodeReader`). Documents stay at their own locations. Windows packages include the native CLI, chat, runtime DLLs and offline help; Python is not needed. Configure a provider for chat.
 
-When updating to 0.1.9, MCP configurations without an explicit profile use Free (address only, all exposed operations). Explicit choices are preserved. To require a token and controlled read/edit permissions, select Protected in the MCP panel and restart Reader. See [access profiles](doc:mcp#access-profiles).
+**Linux first installation.** Download the selected package and `SHA256SUMS.txt`
+from the same release. In the download directory, check the downloaded files:
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS.txt
+```
+
+For the user `.run` installer, make the file executable and open it:
+
+```sh
+chmod +x CyCodeReader-0.1.11-linux-x64-setup.run
+./CyCodeReader-0.1.11-linux-x64-setup.run
+```
+
+For the system package, APT installs the verified local file and its system
+library dependencies; this requires administrator authorization:
+
+```sh
+sudo apt install ./CyCodeReader-0.1.11-linux-x64.deb
+```
+
+For a portable, extract the complete ZIP with a tool that preserves executable
+permissions, then run `./CyCodeReader` from its extracted directory.
+
+## Move to the CyInstaller edition {#migrate}
+
+Before the first migration, close Reader, its console/MCP clients and old update dialogs. Back up `%LOCALAPPDATA%/CyCodeReader` outside both installation directories and check that the backup can be restored. For a portable copy, also back up the complete `data` folder and custom plugins.
+
+Download the **offline setup** from the official GitHub release, compare its SHA-256 with `SHA256SUMS.txt` and choose the new, empty destination. The first setup refuses an occupied directory; do not point it at the old installation. Existing installed settings stay in place. The new shortcut is named **CyCodeReader (CyInstaller)**. Keep the old installation and backup until the new edition works, then remove the old program separately. Do not delete the shared configuration/data.
+
+For portable settings, with every writer stopped, restore the backed-up `reader` and `automation` folders to the corresponding installed locations only if those target folders are absent. If targets already contain a profile, keep both backups and choose explicitly which profile to restore. Do not merge job stores or overwrite live settings automatically. User documents/projects do not belong in the application payload.
+
+## Managed updates {#cyinstaller}
+
+In a valid managed installation, open **Updates → Check for updates** for an immediate check, or enable **Check for updates at startup** for interval-controlled background checks. The first managed startup preserves the old Reader startup-check choice. Later starts use the engine's saved setting. Manual checking remains explicit and does not wait for the automatic interval. Development builds may disable online checks.
+
+Choose **Open CyInstaller** to view release notes and update choices. CyInstaller handles channel/version selection, downloads, installation, relaunch and rollback. This distribution explicitly uses **GitHub mode**: the configured public repository, HTTPS and SHA-256 hashes. It does not provide an Ed25519 or Authenticode signature and contains no signing key. A hash from the same release detects damaged files; it does not establish trust independently of the publisher’s GitHub account. Opening its window keeps Reader running. Choose **Later** to continue working. If you accept an update, Reader receives a normal close request: save/discard prompts remain active and cancelling closure preserves unsaved work. Finish or cancel a running paged operation before closing; do not force the process to end.
+
+A cached/offline result is labelled as such. A failed check is an error, not confirmation that the application is current. An incomplete managed installation requires its trusted setup/repair; copying an engine into a folder does not register it. No private GitHub token is requested and there is no fallback to the previous Reader updater. Linux `.run` and portable editions use their local engine. For a `.deb`, CyInstaller verifies the GitHub package before APT installs the local file and may request system authorization. Do not run the editor as root.
+
+## Startup recovery {#startup-recovery}
+
+After a successful update, Reader confirms that initialization completed and can show the version it was updated from. If repeated launches did not confirm startup, CyInstaller can offer its recovery window to return to the previous version or keep the current one. Follow the engine's choices and keep your independent data backup. Uninstall with configuration/data preserved; projects remain at their existing paths.
 
 ## Recover from an older update launcher {#recovery}
 
-If Reader 0.1.4 or 0.1.5 shows **Invalid update arguments**, the update helper stopped before installing anything. Close Reader and manually run the current Windows installer at your existing installed location once. The corrected launcher is included from 0.1.6; the older executable cannot fix its own handoff by downloading another package.
+If Reader 0.1.4 or 0.1.5 shows **Invalid update arguments**, its helper stopped before installation. Back up the data, close the old copy and migrate directly with the current offline setup in a separate empty folder. Do not depend on that old updater. Public editions through 0.1.10 did not establish a CyInstaller trust policy. If a custom installation already uses Ed25519 or a root authority, an ordinary update refuses a downgrade to GitHub mode: retain its policy or perform a separate manual installation and explicitly restore the backed-up data.
 
-For a portable copy, close Reader and replace its program files with the complete corrected portable ZIP in the existing folder, preserving `data/` and custom plugins. Use the matching edition. Existing preferences are retained. You do not need to uninstall Reader first.
-
-
-Version 0.1.10 adds Zig/ZON coloring and remembered manual syntax choices for
-saved files. See [syntax modes](doc:syntax-plugins#zig-and-zon). Highlighting does
-not include ZLS, compilation, debugging or semantic services.
+Configurations without an explicit MCP profile use Free; chosen profiles remain preserved. For a token and controlled read/edit permissions, select Protected and restart Reader. See [access profiles](doc:mcp#access-profiles). Zig/ZON highlighting and remembered syntax choices remain available; see [syntax modes](doc:syntax-plugins#zig-and-zon). Highlighting does not supply ZLS, compilation, debugging or semantic services.

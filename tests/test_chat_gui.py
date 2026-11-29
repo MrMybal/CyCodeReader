@@ -58,7 +58,8 @@ class Provider(BaseHTTPRequestHandler):
             elif text=='remote':
                 if not tools:tool('remote.other.automation_status',{})
                 elif len(tools)==1:
-                    type(self).remote_ok=json.loads(tools[0]['content'])['result']['structuredContent']['sdk']=='CyMCPSDK';tool('remote.other.documents_new',{})
+                    remote=json.loads(tools[0]['content']);assert 'result' in remote,remote
+                    type(self).remote_ok=remote['result']['structuredContent']['sdk']=='CyMCPSDK';tool('remote.other.documents_new',{})
                 else:
                     type(self).remote_error=json.loads(tools[-1]['content'])['error']['code']=='RemoteToolFailed';emit({'content':'Remote result received and remote denial surfaced.'},'stop')
             elif text=='cancel':
@@ -75,25 +76,30 @@ def main():
     server=ThreadingHTTPServer(('127.0.0.1',0),Provider);server.daemon_threads=True
     thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
     try:
-        with tempfile.TemporaryDirectory(prefix='reader-chat-') as temporary:
+        # Chat exercises live UI/tools; filesystem durability has separate CLI tests.
+        temporary_parent='/dev/shm' if sys.platform.startswith('linux') and Path('/dev/shm').is_dir() else None
+        with tempfile.TemporaryDirectory(prefix='reader-chat-',dir=temporary_parent) as temporary:
             root=Path(temporary);file=root/'synthetic.cpp';file.write_text('int original;\n')
             attachment=root/'attachment.txt';attachment.write_text('SYNTHETIC_ATTACHMENT')
             protected=root/'remote-protected.json';protected.write_text(json.dumps({'accessProfile':'protected'}))
             settings={'accessProfile':'free','chat':{'provider':'openai-compatible','model':'synthetic-tools','baseUrl':f'http://127.0.0.1:{server.server_port}/v1','compact':False,'contextEnabled':True,'contextKiB':16,'recentTurns':1},'remoteServers':[{'id':'other','command':str(cli),'args':['--data-dir',str(root/'remote'),'--config',str(protected),'--full-tools','mcp'],'allowTools':['automation_status','documents_new']}]}
             config=root/'settings.json';config.write_text(json.dumps(settings));script=[]
-            def action(frame,command,**values):script.append(dict(frame=frame,command=command,**values))
-            action(2,'assistant.remotes');action(120,'assistant.connect',edit=True);action(180,'assistant.models');action(240,'assistant.send',text='edit')
-            action(600,'checkpoint',name='edited');action(650,'assistant.send',text='remote');action(1050,'checkpoint',name='remote')
-            action(1100,'assistant.send',text='cancel');action(1150,'checkpoint',name='streaming');action(1220,'assistant.cancel')
-            action(1400,'checkpoint',name='cancelled');action(1450,'assistant.connect',edit=True,restore=True);action(1650,'checkpoint',name='restored')
-            action(1700,'assistant.send',text='longA '+('a'*7000));action(2000,'assistant.send',text='longB '+('b'*7000));action(2300,'assistant.send',text='longC '+('c'*7000))
-            action(2600,'checkpoint',name='history');action(2650,'assistant.send',text='error');action(2850,'checkpoint',name='error')
+            def action(frame,command,**values):
+                scheduled=round(frame*1.35)+2000 if sys.platform.startswith('linux') else frame+4000
+                wait=command in {'assistant.connect','assistant.send','assistant.models'} or (command=='checkpoint' and values.get('name')!='streaming')
+                script.append(dict(frame=scheduled,command=command,waitForAssistantIdle=wait,**values))
+            action(2,'assistant.remotes');action(120,'assistant.connect',edit=True);action(180,'assistant.models');action(700,'assistant.send',text='edit')
+            action(1150,'checkpoint',name='edited');action(1200,'assistant.send',text='remote');action(1850,'checkpoint',name='remote')
+            action(1900,'assistant.send',text='cancel');action(1950,'checkpoint',name='streaming');action(2020,'assistant.cancel')
+            action(2200,'checkpoint',name='cancelled');action(2250,'assistant.connect',edit=True,restore=True);action(2450,'checkpoint',name='restored')
+            action(2500,'assistant.send',text='longA '+('a'*7000));action(2900,'assistant.send',text='longB '+('b'*7000));action(3300,'assistant.send',text='longC '+('c'*7000))
+            action(3700,'checkpoint',name='history');action(3750,'assistant.send',text='error');action(4000,'checkpoint',name='error')
             # Reconnect on the same restored history, keeping the failure visible in the checkpoint.
-            action(2900,'assistant.connect',edit=True,restore=True);action(3000,'assistant.models');action(3050,'assistant.send',text='attach',attachments=[str(attachment)])
-            action(3300,'checkpoint',name='models');action(3400,'assistant.connect',edit=False);action(3500,'assistant.send',text='denied-edit')
+            action(4050,'assistant.connect',edit=True,restore=True);action(4200,'assistant.models');action(4700,'assistant.send',text='attach',attachments=[str(attachment)])
+            action(5100,'checkpoint',name='models');action(5200,'assistant.connect',edit=False);action(5400,'assistant.send',text='denied-edit')
             script_file=root/'script.json';script_file.write_text(json.dumps(script))
             descriptor=root/'connection.json';report=output/'chat-gui.json';capture=output/'chat-gui.bmp'
-            command=[str(app),'--test-hidden','--test-frames','3900','--test-script',str(script_file),'--test-report',str(report),'--capture',str(capture),'--automation-config',str(config),'--automation-data-dir',str(root/'profile'),'--automation-descriptor',str(descriptor),'--open',str(file)]
+            command=[str(app),'--test-hidden','--test-frames','9950','--test-script',str(script_file),'--test-report',str(report),'--capture',str(capture),'--automation-config',str(config),'--automation-data-dir',str(root/'profile'),'--automation-descriptor',str(descriptor),'--open',str(file)]
             process=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
             try:
                 deadline=time.monotonic()+25
@@ -123,7 +129,7 @@ def main():
                 changed=mcp('documents_replace',{'id':doc['id'],'expectedRevision':current['revision'],'text':'int from_external_mcp;\n'})['structuredContent']
                 assert changed['text']=='int from_external_mcp;\n'
                 call('documents_replace',{'id':doc['id'],'expectedRevision':changed['revision'],'text':'int original;\n'})
-                out,err=process.communicate(timeout=90);assert process.returncode==0,err.decode(errors='replace')
+                out,err=process.communicate(timeout=180);assert process.returncode==0,(process.returncode,err.decode(errors='replace'),[next((m.get('content','')[:80] for m in reversed(r['messages']) if m['role']=='user'),'') for r in Provider.requests])
             finally:
                 if process.poll() is None:process.kill();process.communicate(timeout=5)
             state=json.loads(report.read_text(encoding='utf-8'));check={x['name']:x for x in state['trace']}

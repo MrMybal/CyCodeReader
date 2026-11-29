@@ -2,10 +2,12 @@
 id: api-links
 title: Référence des opérations publiques
 description: Utilisez identifiants émis et révisions avec le SDK officiel.
-section: Utiliser Reader
-order: 170
-parent: plugins
-sourceRevision: 2
+section: Référence API
+order: 500
+sourceRevision: 3
+kind: api
+previous: mcp#operations
+next:
 ---
 
 ## Contrat des requêtes {#contract}
@@ -17,7 +19,7 @@ Utilisez un `id` émis et la valeur exacte de `expectedRevision` pour modifier. 
 ## Responsabilités {#transactions}
 
 ```diagram
-{"type":"flow","title":"Enregistrer un document","nodes":[{"id":"read","label":"Lire identité et révision","x":0,"y":0},{"id":"edit","label":"Modifier en mémoire","x":230,"y":0},{"id":"save","label":"Enregistrer explicitement","x":460,"y":0}],"edges":[{"from":"read","to":"edit"},{"from":"edit","to":"save"}]}
+{"type":"flow","title":"Enregistrer un document","nodes":[{"id":"read","label":"Lire identité et révision","x":0,"y":0},{"id":"edit","label":"Modifier en mémoire","x":230,"y":0},{"id":"save","label":"Enregistrer explicitement","x":460,"y":0}],"edges":[{"from":"read","to":"edit"},{"from":"edit","to":"save"}],"description":"Lisez une identité et une révision actuelles avant de modifier. Une modification du tampon réussie est distincte de l’enregistrement explicite sur disque."}
 ```
 
 Reader conserve les reçus durables et applique les autorisations via le registre natif du SDK. ReaderCore natif valide les documents et leurs états de disque. Consultez [MCP](doc:mcp#operations) et l’[ABI de plugin](doc:plugin-api#contract), distincte.

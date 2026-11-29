@@ -2,10 +2,13 @@
 id: projects
 title: Files, folders and windows
 description: Keep independent file sets without loading an IDE project.
-section: Using Reader
-order: 80
-parent: overview
-revision: 2
+section: Work with files
+order: 110
+parent: editing
+revision: 3
+kind: guide
+previous: editing#layout
+next: version-control#providers
 ---
 
 ## File sets {#projects}

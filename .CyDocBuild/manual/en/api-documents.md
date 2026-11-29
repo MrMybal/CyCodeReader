@@ -2,9 +2,12 @@
 id: api-documents
 title: Documents
 description: Public operations for Documents.
-section: API and extensions
+section: API reference
 parent: api-links
-order: 100
+previous: api-links#contract
+next:
+kind: api
+order: 510
 revision: 2
 ---
 

@@ -17,7 +17,7 @@ def main():
     parser.add_argument('--build-dir',type=Path,help='Separate build directory for a clean configuration')
     parser.add_argument('--cyui-development',action='store_true',help='Explicit opt-in to an unpublished local CyUI checkout')
     parser.add_argument('--deps',type=Path,help='Use an existing checksum-pinned dependency cache')
-    parser.add_argument('--public-updates',action='store_true',help='Enable public GitHub updates in release binaries (no authentication)')
+    parser.add_argument('--public-updates',action='store_true',help='Enable CyInstaller checks in managed release installations')
     parser.add_argument('--build-tests',action='store_true',help='Compile native tests in a separate build; do not execute them')
     parser.add_argument('--run-tests',action='store_true',help='Compile and execute native tests explicitly')
     args=parser.parse_args()
@@ -38,6 +38,7 @@ def main():
         env={key.upper():value for key,value in env.items()}
     if not cmake: raise SystemExit('Install CMake 3.24+ and a C++20 compiler.')
     name=('tests-core-build' if args.core_only else 'tests-build') if args.build_tests else ('core-build' if args.core_only else 'build')
+    if sys.platform=='win32' and not args.core_only and not args.build_tests: name='build-cyinstaller'
     build=(args.build_dir or ROOT/'runtime'/(name+('-vs' if sys.platform=='win32' else ''))).resolve()
     build.mkdir(parents=True,exist_ok=True);log=build/'build.log'
     generator=['-G','Visual Studio 17 2022','-A','x64'] if sys.platform=='win32' else ['-G','Ninja',f'-DCMAKE_MAKE_PROGRAM={ninja or "ninja"}']

@@ -2,10 +2,13 @@
 id: comparison-api
 title: API des fournisseurs de comparaison
 description: Retournez des instantanés en lecture seule par commandes de service.
-section: Utiliser Reader
-order: 150
-parent: plugins
-sourceRevision: 2
+section: Référence API
+order: 501
+parent: api-links
+sourceRevision: 3
+kind: api
+previous: api-links#contract
+next:
 ---
 
 ## Contrat {#contract}

@@ -115,7 +115,7 @@ def main():
             assert call('jobs_forget',{'id':receipt['id'],'forget':True,'confirm':True})['result']['forgotten']==receipt['id']
         assert json.loads(run('--data-dir',root/'jsonl','--access','edit','invoke','jobs_list','--json','{}').stdout)['total']>0
         report.append('Persistent JSONL buffers, save-as/dirty-close/disk/revision guards, owner receipts and explicit forgetting')
-        config=root/'settings.json';config.write_text(json.dumps({'accessProfile':'protected','metrics':True,'resultTtlSeconds':2,'cacheTtlSeconds':60}))
+        config=root/'settings.json';config.write_text(json.dumps({'accessProfile':'protected','metrics':True,'resultTtlSeconds':30,'cacheTtlSeconds':60}))
         text='SYNTHETIC_SECRET '+'😀café '*130000+'\n';file=root/'large.txt';file.write_text(text,encoding='utf-8')
         with service(cli,root/'http',[file],config) as (ep,descriptor):
             def call(n,a=None,role='edit'):return request(ep,role,invoke(n,a))[0]
@@ -138,7 +138,8 @@ def main():
             uri=result['structuredContent']['resource']['uri']
             assert call('automation_status')['resourceStorage']['disk_bytes']>1024*1024
             def resource(u,role='edit'):return mcp('tools/call',{'name':'cy_resources_read','arguments':{'uri':u}},role)['result']
-            manifest=json.loads(resource(uri)['structuredContent']['contents'][0]['text']);u=manifest['firstUri'];chunks=[]
+            result_resource=resource(uri);assert 'structuredContent' in result_resource,result_resource
+            manifest=json.loads(result_resource['structuredContent']['contents'][0]['text']);u=manifest['firstUri'];chunks=[]
             while u:
                 part=resource(u)['structuredContent'];chunks.append(part['contents'][0]['text']);u=part.get('_meta',{}).get('com.cymcp/chunk',{}).get('nextUri')
             recovered=json.loads(''.join(chunks));assert recovered['text']==text
@@ -148,7 +149,7 @@ def main():
             updated=call('documents_replace',{'id':doc['id'],'expectedRevision':doc['revision'],'text':'changed\n'})
             assert updated['text']=='changed\n'
             assert mcp('resources/read',{'uri':snapshot}).get('error'), 'stale snapshot must be invalidated'
-            time.sleep(2.1);assert resource(uri)['isError']
+            time.sleep(30.1);assert resource(uri)['isError']
             assert call('documents_read',{'id':doc['id']})['text']=='changed\n'
             receipts=call('jobs_list')['jobs'];durable=next(j for j in receipts if j['operation']=='documents_replace' and j['status']=='completed')['id']
             metrics=(root/'http/performance.jsonl').read_text();assert 'SYNTHETIC_SECRET' not in metrics and 'café' not in metrics and ep['editToken'] not in metrics

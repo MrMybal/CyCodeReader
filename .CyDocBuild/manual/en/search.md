@@ -2,10 +2,13 @@
 id: search
 title: Find and replace
 description: Choose current-document or all-open-document scope.
-section: Using Reader
-order: 50
-parent: overview
-revision: 4
+section: Work with files
+order: 80
+parent: editing
+revision: 5
+kind: guide
+previous: editing#documents
+next: version-control#providers
 ---
 
 ## Find in a document {#find}

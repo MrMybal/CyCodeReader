@@ -1,5 +1,62 @@
 # Validation
 
+## CyInstaller 0.1.11 release — 2026-11-29
+
+The release uses official CyInstaller 0.1.0 source `410d520` and separately
+verified Windows/Linux engine archives. The explicit distribution mode is
+GitHub/HTTPS/SHA-256, without a publisher key or signature file. Core `b902736`,
+CyUI `e8ccec0` (Zig/ZON) and CyMCPSDK `e562c73` remain source-locked. No upstream
+checkout or antivirus setting is changed. The owner's current release request
+explicitly authorizes isolated installer/update and native application acceptance;
+it does not remove the repository's general native-execution suspension.
+
+Windows x64 MSVC and Ubuntu 24.04 x64 GCC 13.3 production Release builds use tests
+OFF and public updates ON. Linux is built on WSL's native filesystem, with source
+paths remapped and the same verified offline help export. No macOS binary is built.
+Distribution and packaging source checks cover production metadata, architecture,
+GitHub mode, engine receipts, path ownership and generated portable artifacts.
+The opt-in headless Distribution, UpdatesUI and SyntaxModes fixtures cover adapter
+results/cancellation, accepted save/cancel close flows, EN/FR themes/DPI, syntax
+preferences, comparisons and contextual UTF-8 fragments.
+
+The seven actual CLI/MCP scenarios pass on Windows and Linux: exposed operations,
+Free access and explicit protected access, live revisions/disk guards, resources
+and expiry, durable job quotas/recovery without replay, native bridge ownership
+and read-only SQLite import. Hidden graphical ChatUI acceptance uses a synthetic
+loopback provider: live buffer edits, GUI selection/Undo/Redo, read-only denial,
+streaming/cancellation, restored private history, allowed/denied remote tools,
+bounded context, attachments, model discovery and surfaced provider errors.
+It does not validate any external AI vendor. Scripted asynchronous operations
+wait for the controller to become idle while the UI keeps polling/rendering;
+fixed frame delays alone are not used as completion signals. Linux chat fixture
+storage may use tmpfs; separate CLI tests exercise filesystem job persistence.
+
+Actual Windows offline setup, Linux .run setup and generated portable archives
+exercise distinct installed/A/B copies, UTF-8 paths, movement and invocation from
+a different working directory. Corrupted payloads are refused. Download/apply,
+normal Reader closure, actual CyInstaller GUI completion, relaunch with
+`--cy-updated-from`, application startup confirmation, verification and rollback
+after another move are exercised. User data and unrelated copies are preserved.
+The private 0.1.12 transaction fixture contains the current Reader binary; it is
+not a future compiled application or a public release.
+
+The real Debian package is installed by APT and verified inside an isolated
+copy-on-write root with the native engine and real dpkg maintainer scripts.
+The editor runs as the normal user under Xvfb/Mesa, closes normally and preserves
+preferences and a Unicode document. This avoids changing the existing host APT
+state after an unrelated interrupted package operation. No publisher APT source
+is configured. Linux graphical checks cover X11 with Mesa, not every compositor,
+driver, display arrangement or desktop authorization agent.
+
+CyDoc 0.2.0 exports 124 complete EN/FR pages with 932 checked routes. Integrity,
+translation, anchors, DOM learning paths/search/notes, diagrams, gallery and six
+themes are checked. README/download metadata and the local showcase are updated;
+GitHub Actions remains disabled, so hosted Pages is not redeployed. Full tab and
+Undo-session restoration across an update is not implemented: save files first.
+Physical IME, high-DPI/multiple-monitor desktop coverage and vendor AI/network
+conditions remain separate acceptance work. Private logs and fixture data are
+kept outside Git and release assets.
+
 ## Core/IDE source alignment — 2026-11-13
 
 Reader working sources pin published Core 0541cd0c438bcca507da232e9e1caa2156596910, with native/common
@@ -873,3 +930,53 @@ independently unpacked and it is not installed/executed. Native/desktop/runtime
 and Linux/macOS acceptance remain unverified under the current restrictions.
 No workflow is changed or launched. GitHub Pages deployment remains separate
 from source and binary publication.
+
+
+## CyInstaller source integration preparation — 2026-11-27
+
+Reader working sources advance to 0.1.11 and use the standalone CyInstaller
+0.1.0/protocol 1 source at a74e1b751e895cb60b6755e21f2bd387b040e91e. That
+revision is verified against official main. The resolver archives committed source
+without changing the upstream developer checkout and verifies the resulting cache.
+Reader's CyUI, Core and SDK locks are unchanged. CyInstaller builds separately;
+no engine/UI dependency is introduced into CyCodeCore or Reader's native services.
+
+The single adapter replaces the previous GitHub HTTP/ZIP/native-helper flow.
+It validates local identity and the engine's receipt/root, runs startup/confirm,
+translates the old automatic-check preference once and retains unavailable/unknown
+Reader preferences. Manual and interval-controlled checks remain distinct, as do
+errors, offline/cache replies and update availability. The independent engine UI
+receives the real parent PID and normal SDL closure retains document save guards.
+The application consumes --cy-updated-from. Initial migration uses a trusted
+manual offline setup in a separate empty directory, retaining existing installed
+data paths. No automatic legacy uninstall/data merge is configured.
+
+Windows x64 Release production builds pass for Reader and the separate engine/UI.
+BUILD_TESTING, CyUI/SDK tests and CYI_BUILD_TESTS remain OFF. Six non-native Python
+packaging/trust/storage checks and three existing distribution-policy checks pass.
+MSVC /Zs accepts the migrated Distribution and UpdatesUI fixtures without linking
+or executing native test executables. Those fixtures prepare protocol/result,
+registration, Unicode/argument quoting and dirty-document close cases; they are
+not runtime acceptance evidence. Source syntax/data checks pass for 42 Python
+and 20 JSON files. Existing translations retain their original values, with 15
+new labels. The 122-page EN/FR manual and all 838 routes pass integrity and DOM
+checks without opening a browser or native application.
+
+Local --prepare-only staging succeeds with 92 payload files, including the main
+executable, native CLI, MSVC runtimes, plugin, notices, font and complete manual.
+Staged executables match the production build and offline documentation matches
+its generated output. The manually extractable portable ZIP has portable.flag;
+the setup input has installed.flag. Neither fabricates _cyinstall/metadata nor
+ships CyCodeReaderUpdater.exe, user data or dependency caches. No setup is built
+or installed: the permanent publisher key is not configured and the owner selected
+preparation of generation only. The external keygen command and release inputs
+are prepared without executing CyInstaller. The source manifest is intentionally
+not production-valid until its real public key is configured.
+
+Fresh install, occupied-target refusal, real data restoration, two successive
+signed releases, online/offline integrity failures, Update/Later/cancelled closure,
+startup confirmation, code-103 recovery, rollback and uninstall remain unexecuted
+under the native-execution suspension. Actual CLI/chat/GUI operation, Linux/macOS
+and machine scope are not established by these compiler/data checks. No native
+application, generated CLI/engine, installer or native test is run. No workflow,
+commit, push, tag, release or deployment is performed; public binaries stay 0.1.10.

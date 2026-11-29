@@ -68,6 +68,14 @@ def verify(site):
         assert page.get('kind') != 'source' and not page.get('sourcePageId') and not page.get('source')
         assert not page['id'].startswith(('reference-', 'source-')) and page['id'] not in {'translation-report', 'help-routing'}
         if page.get('parent'): assert (key[0], page['parent']) in pages
+        for direction in ('previous','next'):
+            destination = page.get(direction)
+            if not destination: continue
+            target_id, _, target_anchor = destination.partition('#')
+            target_id, target_anchor = resolve(target_id, target_anchor)
+            assert (key[0], target_id) in pages, 'Invalid learning-path destination: ' + destination
+            if target_anchor: assert target_anchor in parsed[key[0], target_id].ids, 'Invalid learning-path anchor: ' + destination
+
         for asset in page.get('assets', []): local(asset)
         for asset in parsed[key].assets: local(asset)
         for link in parsed[key].links:
@@ -80,6 +88,9 @@ def verify(site):
             checks += 1
     for identity in ids:
         assert parsed['en', identity].headings == parsed['fr', identity].headings, 'Translated anchors differ: ' + identity
+        for field in ('parent','previous','next','kind'):
+            assert pages['en', identity].get(field) == pages['fr', identity].get(field), 'Translated navigation differs: ' + identity
+
         assert pages['en', identity]['html'] != pages['fr', identity]['html'], 'Untranslated page: ' + identity
     report = json.loads((data / 'translation-report.json').read_text('utf-8'))
     assert not report.get('missing') and not report.get('outdated'), 'Incomplete translations'

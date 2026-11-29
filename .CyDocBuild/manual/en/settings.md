@@ -1,11 +1,13 @@
 ---
 id: settings
-title: Appearance and filters
-description: Set themes, text size and saved view preferences.
-section: Using Reader
-order: 90
-parent: editing
-revision: 3
+title: Configure Reader
+description: Choose appearance, language and saved preferences.
+section: Configure Reader
+order: 200
+revision: 4
+kind: guide
+previous: version-control#providers
+next: troubleshooting#troubleshooting
 ---
 
 ## Appearance {#appearance}

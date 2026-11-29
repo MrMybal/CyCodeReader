@@ -7,7 +7,7 @@
 #include <deque>
 #include "NativeProcess.h"
 #include "ModuleModels.h"
-#include "Updates.h"
+#include "CyInstallerAdapter.h"
 #include "cycode/Syntax.h"
 #include "cycode/PagedTextEditor.h"
 #include <cyui/modules/CodeEditor.h>
@@ -30,6 +30,7 @@ struct Options {
     bool automated=false,disableAutomation=false;
     std::filesystem::path automationConfig,automationDescriptor,automationData;
     ImTextureID logo=0;
+    std::string updatedFrom;
 };
 class Reader {
   public:
@@ -39,7 +40,6 @@ class Reader {
     void open(const std::filesystem::path &path);
     void requestQuit();
     bool shouldQuit() const { return quit_; }
-    std::optional<PreparedUpdate> pendingUpdate() const { return updateOnExit_; }
     void execute(const std::string &command, const Json &params=Json::object());
     void testAction(const Json &action);
     Json state() const;
@@ -162,7 +162,9 @@ class Reader {
     Json historyComparison_=Json::object();
     std::string contextCommand_;
     Json contextParams_=Json::object();
-    void checkUpdates();
+    void checkUpdates(bool automatic=false);
+    void beginInstallerOperation(const std::string &);
+    void openInstallerWindow(bool startup=false);
     void updatePanel();
     void prepareFileProviders();
     void pollFileProviders(bool force=false);
@@ -229,14 +231,15 @@ class Reader {
     cyui::CodeEditor searchPreview_;
     std::string searchPreviewKey_;
     cyui::ItemId selectedSearch_=0;
-    std::future<std::optional<ReaderRelease>> releaseCheck_;
-    std::future<PreparedUpdate> updateDownload_;
-    std::optional<ReaderRelease> availableRelease_;
-    std::optional<PreparedUpdate> preparedUpdate_,updateOnExit_;
+    std::future<InstallerResult> installerWork_;
+    std::unique_ptr<InstallerWindow> installerWindow_;
     std::atomic<bool> updateCancel_{false};
-    std::atomic<uint64_t> updateProgress_{0};
     bool updatePanel_=false,updateCheckOnStartup_=true,startupUpdateChecked_=false;
-    std::string updateMessage_;
+    bool installerStarted_=false,installerReady_=false,installerRollback_=false,installerInspected_=false;
+    InstallerState installerState_=InstallerState::unmanaged;
+    bool installerPreferencesMigrated_=false,installerSettingsPending_=false;
+    std::string installerOperation_,updateMessage_;
+    std::optional<InstallerResult> installerCheck_;
     std::string searchQuery_;
     std::string openEncoding_="auto";
     Json searchMatches_=Json::object();

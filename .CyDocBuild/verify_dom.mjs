@@ -11,7 +11,7 @@ const lock = JSON.parse(await readFile(`${work}/cydoc.lock.json`, 'utf8'));
 const library = `${work}/.cache/source-${lock.revision.slice(0,7)}`;
 const { Window } = await import(pathToFileURL(`${library}/node_modules/happy-dom/lib/index.js`));
 const { mountViewer } = await import('cydoc/viewer');
-const { createDocumentation } = await import('cydoc');
+const { createDocumentation, createLink, parseLink } = await import('cydoc');
 const image = (await import('cydoc/modules/image')).default;
 const gallery = (await import('cydoc/modules/gallery')).default;
 const data = JSON.parse(await readFile(`${site}/DocData/manifest.json`, 'utf8'));
@@ -98,10 +98,74 @@ try {
   assert.equal(root.querySelector('article').lang, 'fr');
   await input('#/en/tour/interface'); assert.equal(document.documentElement.lang, 'en');
   await input('#/fr/getting-started'); assert.match(root.querySelector('h1').textContent, /Ouvrir ses fichiers/);
+  // CyDoc 0.2.0: curated paths do not depend on the API reference's global order.
+  await input('#/en/overview');
+  assert.equal(root.querySelector('.pagination-previous'), null);
+  assert.equal(root.querySelector('.pagination-next').getAttribute('href'), '#/en/quickstart/first-work');
+  await input('#/fr/quickstart/first-work');
+  assert.equal(root.querySelectorAll('.content-steps > li').length, 4);
+  assert.equal(root.querySelectorAll('.step-result').length, 4);
+  assert.equal(root.querySelectorAll('details.step-troubleshooting').length, 4);
+  assert.match(root.querySelector('.step-result strong').textContent, /Résultat attendu/);
+  assert.equal(root.querySelector('.pagination-next').getAttribute('href'), '#/fr/tour/interface');
+  await input('#/fr/troubleshooting');
+  assert.equal(root.querySelector('.pagination-next'), null);
+  await input('#/fr/encoding/convert');
+  assert.ok(root.querySelector('.page-breadcrumb a[href="#/fr/editing"]'));
+  // My space and per-page notes use only this fixture's ephemeral local storage.
+  const bookmark = root.querySelector('[data-bookmark]'); bookmark.click();
+  assert.equal(bookmark.getAttribute('aria-pressed'), 'true');
+  const note = root.querySelector('.personal-notes textarea');
+  note.value = 'Note locale de vérification';
+  root.querySelector('[data-save-note]').click();
+  root.querySelector('[data-personal]').click();
+  const personal = root.querySelector('.personal-dialog');
+  assert.equal(personal.open, true);
+  assert.match(personal.textContent, /Mon espace/);
+  assert.match(personal.textContent, /Note locale de vérification/);
+  assert.ok(personal.querySelector('a[href="#/fr/encoding/convert"]'));
+  personal.querySelector('[data-personal-close]').click();
+  assert.equal(personal.open, false);
+  // Enlarge the actual authored SVG; preserve node IDs, text alternative and focus.
+  await input('#/fr/editing/documents');
+  const figure = root.querySelector('article .diagram');
+  const svg = figure.querySelector('svg');
+  const svgIds = [...svg.querySelectorAll('[id]')].map(node => node.id);
+  assert.ok(figure.querySelector('details.diagram-description'));
+  const diagramButton = figure.querySelector('.diagram-expand');
+  assert.match(diagramButton.getAttribute('aria-label'), /Agrandir le schéma/);
+  diagramButton.click();
+  const diagramDialog = root.querySelector('.diagram-dialog');
+  assert.equal(diagramDialog.open, true);
+  assert.equal(diagramDialog.querySelector('svg'), svg);
+  assert.deepEqual([...svg.querySelectorAll('[id]')].map(node => node.id), svgIds);
+  const escape = new window.Event('cancel', {cancelable:true}); diagramDialog.dispatchEvent(escape);
+  await settle();
+  assert.equal(diagramDialog.open, false);
+  assert.equal(figure.querySelector('svg'), svg);
+  assert.equal(document.activeElement, diagramButton);
+  // Filter state persists across page navigation; clearing it broadens the same query.
+  const query = root.querySelector('.search-form input'); query.value='document';
+  query.dispatchEvent(new window.Event('input',{bubbles:true}));
+  const kind = root.querySelector('[data-search-kind]'); kind.value='api';
+  kind.dispatchEvent(new window.Event('change',{bubbles:true}));
+  assert.ok(root.querySelectorAll('.search-result').length);
+  await input('#/fr/search/find');
+  assert.equal(root.querySelector('[data-search-kind]').value, 'api');
+  root.querySelector('[data-reset-search-filters]').click();
+  assert.equal(root.querySelector('[data-search-kind]').value, '');
+  // Host help addresses encode the file path before adding the unchanged route.
+  const helpBase = pathToFileURL(resolve(work,'.cache','aide été #1','Documentation.html')).href;
+  const help = createLink({locale:'fr',pageId:'quickstart',anchor:'first-work'},helpBase);
+  assert.match(help, /%23/); assert.match(help, /%C3%A9/);
+  const parsed = parseLink(new URL(help).hash,'en','overview');
+  assert.equal(parsed.pageId, 'quickstart'); assert.equal(parsed.anchor, 'first-work');
+  assert.equal(docs.resolve(parsed.pageId,parsed.locale).fallback, false);
+
   assert.equal(requests, 0);
   assert.ok(loads.includes('image'));
   assert.ok(loads.every(name => name === 'image' || name === 'gallery'));
-  console.log(`${data.name}: DOM routing, complete translations, local search, six themes, media/Escape and accessible controls passed. No browser/native application opened.`);
+  console.log(`${data.name}: DOM routes, EN/FR learning paths, filtered search, My space, notes, diagrams, six themes and media controls passed. No browser/native application opened.`);
 } finally {
   viewer.destroy(); await window.happyDOM.abort(); window.close();
 }

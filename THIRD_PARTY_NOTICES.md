@@ -10,6 +10,7 @@ Dependencies retain their own licenses and copyright notices.
 | JetBrains Mono Regular 2.304 | SIL OFL 1.1 | https://github.com/JetBrains/JetBrainsMono/tree/v2.304 |
 | CyCode Core | GPL-3.0-only | https://github.com/MrMybal/CyCode (core-source.lock.json) |
 | Monocypher 4.0.3 | BSD-2-Clause OR CC0-1.0 | https://monocypher.org/ |
+| CyInstaller 0.1.0 (separate installer/updater) | MIT | https://github.com/MrMybal/CyInstaller (cyinstaller-source.lock.json) |
 | CyUI | MIT | https://github.com/MrMybal/CyUI (editor/cyui-source.lock.json) |
 | Dear ImGui | MIT | https://github.com/ocornut/imgui |
 | TextEditor | MIT | https://github.com/goossens/ImGuiColorTextEdit (bundled by pinned CyUI) |
@@ -46,3 +47,8 @@ and the Marked, PrismJS and esbuild notices in `Documentation/DocData/licenses/`
 Only image/gallery runtime modules are distributed; no Three.js runtime is included.
 
 ChatUI also links MD4C (MIT); see licenses/MD4C.txt. CyMCPSDK Http uses cpp-httplib and PicoSHA2 (MIT); see licenses.
+
+CyInstaller is built separately with its own pinned dependencies. Reader preserves the
+CyInstaller MIT license in licenses/CyInstaller-MIT.txt and its compiled-engine
+dependency notices in licenses/CyInstaller/. JetBrains Mono is covered by the
+existing OFL notice. The engine uses a separate pinned CyUI build.

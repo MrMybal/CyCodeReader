@@ -2,9 +2,12 @@
 id: api-resources
 title: Ressources
 description: Opérations publiques pour Ressources.
-section: API et extensions
+section: Référence API
 parent: api-links
-order: 106
+previous: api-links#contract
+next:
+kind: api
+order: 516
 sourceRevision: 2
 ---
 

@@ -2,10 +2,13 @@
 id: limits
 title: Capacités et limites
 description: Comprenez les limites de taille, recherche, plugins et projets.
-section: Utiliser Reader
-order: 190
-parent: overview
-sourceRevision: 3
+section: Aide et référence
+order: 310
+parent: troubleshooting
+sourceRevision: 4
+kind: guide
+previous: troubleshooting#troubleshooting
+next:
 ---
 
 ## Portée {#limits}

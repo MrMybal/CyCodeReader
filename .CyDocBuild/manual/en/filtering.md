@@ -2,10 +2,13 @@
 id: filtering
 title: Filter menus and panels
 description: Narrow lists without changing documents.
-section: Using Reader
-order: 100
-parent: settings
-revision: 2
+section: Work with files
+order: 90
+parent: search
+revision: 3
+kind: guide
+previous: search#results
+next:
 ---
 
 ## Filters {#filters}

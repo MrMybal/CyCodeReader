@@ -2,9 +2,12 @@
 id: api-search
 title: Live search
 description: Public operations for Live search.
-section: API and extensions
+section: API reference
 parent: api-links
-order: 101
+previous: api-links#contract
+next:
+kind: api
+order: 511
 revision: 2
 ---
 

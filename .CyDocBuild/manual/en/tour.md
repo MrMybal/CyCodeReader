@@ -2,10 +2,13 @@
 id: tour
 title: Find your way around
 description: Locate tabs, the minimap, search and comparisons.
-section: Using Reader
+section: Start here
 order: 20
 parent: overview
-revision: 2
+revision: 3
+kind: guide
+previous: quickstart#first-work
+next: editing#documents
 ---
 
 ## Interface {#interface}
@@ -23,3 +26,5 @@ Tabs hold documents; the minimap and scrollbar mark search matches. The default 
 ## Help {#help-flow}
 
 F1 opens the local manual; Shift+F1 opens contextual help. The reader's header search and Ctrl+K search all manual pages. Change language without losing the page. Images enlarge within the documentation window; Escape reduces them.
+
+Use the manual’s **My space** icon for bookmarks and notes. Follow the curated Previous/Next links for the beginner path, or select a topic from the tree. Diagram enlargement also stays inside the window and has a text alternative. See [reading this manual](doc:overview#using-manual) or [help troubleshooting](doc:troubleshooting#help).

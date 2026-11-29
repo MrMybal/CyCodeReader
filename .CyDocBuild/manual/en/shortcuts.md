@@ -2,10 +2,13 @@
 id: shortcuts
 title: Keyboard shortcuts
 description: Find the editor, search, palette and help shortcuts.
-section: Using Reader
-order: 60
-parent: overview
-revision: 3
+section: Configure Reader
+order: 210
+parent: settings
+revision: 4
+kind: guide
+previous: settings#appearance
+next:
 ---
 
 ## Keys {#shortcuts}

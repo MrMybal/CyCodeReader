@@ -4,8 +4,8 @@
     "fr": "CyCodeReader — Un espace pour le code et le texte"
   },
   "description": {
-    "en": "Open, edit, search and compare code and text with CyCodeReader, an independent native editor built with CyUI. Windows x64 beta, extensible syntax and optional SDK/MCP.",
-    "fr": "Ouvrez, modifiez, recherchez et comparez code et texte avec CyCodeReader, un éditeur natif indépendant construit avec CyUI. Bêta Windows x64, syntaxes extensibles et SDK/MCP optionnel."
+    "en": "Open, edit, search and compare code and text with CyCodeReader, an independent native editor built with CyUI. Windows/Linux x64 beta, extensible syntax and optional SDK/MCP.",
+    "fr": "Ouvrez, modifiez, recherchez et comparez code et texte avec CyCodeReader, un éditeur natif indépendant construit avec CyUI. Bêta Windows/Linux x64, syntaxes extensibles et SDK/MCP optionnel."
   },
   "skip": {
     "en": "Skip to content",
@@ -40,8 +40,8 @@
     "fr": "Chapitres de la page"
   },
   "hero.status": {
-    "en": "BETA · 0.1.10 · Windows x64",
-    "fr": "BÊTA · 0.1.10 · Windows x64"
+    "en": "BETA · 0.1.11 · Windows / Linux x64",
+    "fr": "BÊTA · 0.1.11 · Windows / Linux x64"
   },
   "hero.heading": {
     "en": "Your files. Your workspace.",
@@ -356,12 +356,12 @@
     "fr": "Les mêmes documents, via MCP"
   },
   "extensions.mcp.body": {
-    "en": "Reader 0.1.10 uses native CyMCPSDK chat/CLI/MCP on the same live documents. Local MCP defaults to Free: connect by address without a token, with all exposed operations available. Explicit profiles and revision/disk guards are preserved; saving remains explicit.",
-    "fr": "Reader 0.1.10 utilise le chat/CLI/MCP CyMCPSDK natif sur les mêmes documents actifs. Free est le profil MCP local par défaut : connexion par adresse sans jeton, avec toutes les opérations exposées accessibles. Les profils explicites et contrôles de révision/disque sont conservés ; l’enregistrement reste explicite."
+    "en": "Reader 0.1.11 uses native CyMCPSDK chat/CLI/MCP on the same live documents. Local MCP defaults to Free: connect by address without a token, with all exposed operations available. Explicit profiles and revision/disk guards are preserved; saving remains explicit.",
+    "fr": "Reader 0.1.11 utilise le chat/CLI/MCP CyMCPSDK natif sur les mêmes documents actifs. Free est le profil MCP local par défaut : connexion par adresse sans jeton, avec toutes les opérations exposées accessibles. Les profils explicites et contrôles de révision/disque sont conservés ; l’enregistrement reste explicite."
   },
   "extensions.mcp.note": {
-    "en": "The source-built CyMCPSDK chat and console companion ship with Reader 0.1.10. Native text editing needs neither Python nor a CyCode checkout.",
-    "fr": "Le chat et le compagnon console CyMCPSDK compilés depuis les sources sont fournis avec Reader 0.1.10. L’édition native ne nécessite ni Python ni dépôt local de CyCode."
+    "en": "The source-built CyMCPSDK chat and console companion ship with Reader 0.1.11. Native text editing needs neither Python nor a CyCode checkout.",
+    "fr": "Le chat et le compagnon console CyMCPSDK compilés depuis les sources sont fournis avec Reader 0.1.11. L’édition native ne nécessite ni Python ni dépôt local de CyCode."
   },
   "extensions.mcp.link": {
     "en": "Configure the SDK / MCP companion",
@@ -460,12 +460,12 @@
     "fr": "Un éditeur natif pour vos fichiers."
   },
   "download.body": {
-    "en": "Install version 0.1.10 on Windows 10/11 x64 with the per-user Windows installer. A portable ZIP is also available: extract the complete archive into a writable folder and keep its supplied resources together.",
-    "fr": "Installez la version 0.1.10 sur Windows 10/11 x64 avec l’installateur Windows par utilisateur. Un ZIP portable est aussi disponible : extrayez toute l’archive dans un dossier accessible en écriture et conservez les ressources fournies ensemble."
+    "en": "Install 0.1.11 on Windows 10/11 x64 or Ubuntu 24.04 x64. Both systems offer complete portable ZIPs: extract the entire archive and keep the program, _cyinstall and data directories together.",
+    "fr": "Installez la 0.1.11 sur Windows 10/11 x64 ou Ubuntu 24.04 x64. Les deux systèmes proposent des ZIP portables complets : extrayez toute l’archive et gardez ensemble le programme, _cyinstall et data."
   },
   "download.portable": {
-    "en": "Portable ZIP",
-    "fr": "ZIP portable"
+    "en": "Windows portable ZIP",
+    "fr": "ZIP portable Windows"
   },
   "download.setup": {
     "en": "Windows installer",
@@ -480,12 +480,12 @@
     "fr": "Bêta · OpenGL 3.3 requis · Runtime MSVC fourni · GPL-3.0-only"
   },
   "download.platforms": {
-    "en": "Linux and macOS remain intended source targets. No native packages or complete desktop validation are supplied for them in this release.",
-    "fr": "Linux et macOS restent des cibles prévues depuis les sources. Cette version ne fournit ni paquets natifs ni validation graphique complète pour ces plateformes."
+    "en": "Linux x64 requires Ubuntu 24.04 / glibc 2.39, libcurl and X11/OpenGL 3.3 libraries. Windows includes app-local MSVC runtimes. No macOS package is supplied.",
+    "fr": "Linux x64 nécessite Ubuntu 24.04 / glibc 2.39, libcurl et les bibliothèques X11/OpenGL 3.3. Windows inclut ses DLL MSVC. Aucun paquet macOS n’est fourni."
   },
   "download.updates": {
-    "en": "New installations check GitHub Releases at startup. Reader proposes available versions in the application, then downloads and verifies the correct package when you accept. Existing startup-check preferences are preserved; installation and restart remain explicit. If version 0.1.4 or 0.1.5 reports Invalid update arguments, close Reader and install 0.1.10 manually once; the older launcher cannot repair its own handoff.",
-    "fr": "Les nouvelles installations vérifient GitHub Releases au démarrage. Reader propose les versions disponibles dans l’application, puis télécharge et vérifie le bon paquet quand vous acceptez. Les préférences de vérification existantes sont conservées ; installation et redémarrage restent explicites. Si la version 0.1.4 ou 0.1.5 affiche Invalid update arguments, fermez Reader et installez la 0.1.10 manuellement une fois ; l’ancien lanceur ne peut pas corriger sa propre transmission."
+    "en": "CyInstaller manages installed and portable updates using the configured public GitHub repository, HTTPS and SHA-256, without a signing key. Legacy editions require the offline installer in a separate empty folder after backing up data. Existing Ed25519/root policies cannot downgrade through a normal update.",
+    "fr": "CyInstaller gère les mises à jour installées et portables avec le dépôt GitHub public configuré, HTTPS et SHA-256, sans clé de signature. Les anciennes éditions nécessitent le setup hors ligne dans un autre dossier vide après sauvegarde. Les politiques Ed25519/racine existantes ne sont pas rétrogradées par une mise à jour ordinaire."
   },
   "footer.body": {
     "en": "A separate editor. A shared engine.",
@@ -514,5 +514,17 @@
   "viewer.keys": {
     "en": "Escape to close · Arrow keys to browse",
     "fr": "Échap pour fermer · Flèches pour parcourir"
+  },
+  "download.linuxSetup": {
+    "en": "Linux .run installer",
+    "fr": "Installateur Linux .run"
+  },
+  "download.linuxDeb": {
+    "en": "Linux .deb package",
+    "fr": "Paquet Linux .deb"
+  },
+  "download.linuxPortable": {
+    "en": "Linux portable ZIP",
+    "fr": "ZIP portable Linux"
   }
 }

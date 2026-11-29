@@ -2,10 +2,13 @@
 id: plugin-api
 title: API native des plugins
 description: Incluez l’ABI publique et échangez du JSON UTF-8.
-section: Utiliser Reader
-order: 130
-parent: plugins
-sourceRevision: 2
+section: Référence API
+order: 502
+parent: api-links
+sourceRevision: 3
+kind: api
+previous: api-links#contract
+next:
 ---
 
 ## Point d’entrée {#contract}

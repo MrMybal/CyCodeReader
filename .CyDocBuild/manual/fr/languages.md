@@ -2,15 +2,18 @@
 id: languages
 title: Coloration syntaxique
 description: Choisissez une syntaxe intégrée ou fournie par plugin.
-section: Utiliser Reader
-order: 70
-parent: overview
-sourceRevision: 4
+section: Travailler sur les fichiers
+order: 60
+parent: editing
+sourceRevision: 5
+kind: guide
+previous: editing#documents
+next: syntax-plugins#zig-and-zon
 ---
 
 ## Modes intégrés {#syntax}
 
-Le catalogue CyUI partagé fournit 102 modes dont C/C++, C#, Rust, Java, JavaScript/TypeScript, HTML/CSS, Python, Lua, JSON, Markdown, HLSL, GLSL, Verse et les journaux. Le menu Syntaxe les regroupe alphabétiquement et filtre par nom ou extension. Automatique utilise les associations de fichiers ; un choix explicite change l’affichage sans modifier le texte. Les journaux distinguent les lignes Error et Warning.
+Le catalogue CyUI partagé fournit plus de 100 modes dont C/C++, C#, Rust, Java, JavaScript/TypeScript, HTML/CSS, Python, Lua, JSON, Markdown, HLSL, GLSL, Verse et les journaux. Le menu Syntaxe les regroupe alphabétiquement et filtre par nom ou extension. Automatique utilise les associations de fichiers ; un choix explicite change l’affichage sans modifier le texte. Les journaux distinguent les lignes Error et Warning.
 
 Rust, Java, JavaScript/JSX, TypeScript/TSX, HTML et CSS utilisent aussi l’analyse incrémentale Tree-sitter, avec les régions script/style HTML. Les autres modes utilisent les adaptateurs du catalogue et lexicaux disponibles. Les [plugins de syntaxe](doc:syntax-plugins#definitions) peuvent ajouter des associations ou fournisseurs de jetons.
 

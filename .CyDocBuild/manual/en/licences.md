@@ -2,10 +2,13 @@
 id: licences
 title: Licences
 description: Read the application and bundled dependency notices.
-section: Using Reader
-order: 200
-parent: overview
-revision: 5
+section: Help and reference
+order: 330
+parent: troubleshooting
+revision: 6
+kind: guide
+previous: limits#limits
+next:
 ---
 
 ## Application {#licence}

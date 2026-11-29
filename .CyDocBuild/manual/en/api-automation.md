@@ -2,9 +2,12 @@
 id: api-automation
 title: Automation
 description: Public operations for Automation.
-section: API and extensions
+section: API reference
 parent: api-links
-order: 104
+previous: api-links#contract
+next:
+kind: api
+order: 514
 revision: 2
 ---
 

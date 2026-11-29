@@ -13,8 +13,8 @@
     </td>
     <td width="300" align="right" valign="top">
       <p><sub>Application license</sub><br><a href="LICENSE"><strong>GPL-3.0-only</strong></a></p>
-      <p><sub>Version</sub><br><a href="Docs/Releases/v0.1.10.md"><strong>0.1.10</strong></a><br><strong>BETA</strong></p>
-      <p><a href="https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.10/CyCodeReader-0.1.10-windows-x64-setup.exe"><strong>Install CyCodeReader</strong></a><br><sub>Windows x64 · installer</sub><br><a href="https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.10/CyCodeReader-0.1.10-windows-x64-portable.zip">Portable ZIP</a></p>
+      <p><sub>Version</sub><br><a href="Docs/Releases/v0.1.11.md"><strong>0.1.11</strong></a><br><strong>BETA</strong></p>
+      <p><a href="https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-win-x64-setup.exe"><strong>Install CyCodeReader</strong></a><br><sub>Windows x64 · installer</sub><br><a href="https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-win-x64-portable.zip">Portable ZIP</a></p>
     </td>
   </tr>
 </table>
@@ -25,19 +25,20 @@ A native code and text editor for developers who want to open files directly,
 edit with syntax highlighting, search live documents and compare revisions.
 Built with CyUI, it runs independently of the CyCode IDE.
 
-> **BETA · 0.1.10**
+> **BETA · 0.1.11**
 >
-> Version 0.1.10 adds **Zig/ZON** highlighting and persistent manual syntax choices
-> across the editor, previews and comparisons. Existing document guards and Free
-> MCP profiles remain. Read the [release notes and limits](Docs/Releases/v0.1.10.md).
-> If 0.1.4 or 0.1.5 reports **Invalid update arguments**, use the existing
-> [manual recovery procedure](Docs/Releases/v0.1.6.md).
+> Windows and Linux distributions now use **CyInstaller** for installed and portable
+> updates. The complete bilingual manual uses **CyDoc 0.2.0**. Zig/ZON, native
+> document guards and Free MCP profiles remain. Read the
+> [release notes and limits](Docs/Releases/v0.1.11.md).
+> Existing editions migrate with the offline setup in a separate empty folder;
+> see [migration and data](Docs/Distribution.md#first-migration-and-recovery).
 
 [![CyCodeReader with C++ syntax highlighting, tabs, toolbar and minimap](Docs/images/editor.png)](Docs/images/editor.png)
 
 *Actual v0.1.1 application views rendered from ImGui draw data on sample documents.
 The screenshots illustrate the interface; they do not establish desktop or
-installer acceptance for v0.1.10, and predate its new code font and palette.*
+installer acceptance for the current release, and predate its code font and palette.*
 
 ## About CyCodeReader
 
@@ -70,7 +71,7 @@ No ZLS, Zig compiler, debugger or semantic service is included.
 
 ## Native services in 0.1.10
 
-Version 0.1.10 pins Core `b902736b0edb9a76365a47778af8a223d50e5b83`, CyUI
+Version 0.1.11 retains the 0.1.10 pins: Core `b902736b0edb9a76365a47778af8a223d50e5b83`, CyUI
 `e8ccec0a96ed820fc46e86059e010efafcef687e` and CyMCPSDK 0.7.2
 `e562c731a146d599e3404718ea8414bb5b96b66d` (includes `34d4bca`).
 The SDK is built from its local matching sources, with the exact official GitHub
@@ -85,7 +86,7 @@ Reader keeps one native document owner with source API 1. Argument schemas,
 revision/read-only/disk guards and explicit saves remain active in every profile.
 Local document-word suggestions, block indentation and selected-word occurrences
 remain available. See [setup and operation coverage](Docs/MCP.md) and the
-[release notes](Docs/Releases/v0.1.10.md).
+[release notes](Docs/Releases/v0.1.11.md).
 
 The shared paged editor handles large UTF-8 files with asynchronous pages,
 Undo/Redo, search and complete streamed saves. Its GUI profile and limits are
@@ -139,29 +140,46 @@ document Find. Escape clears a filter. See the [keyboard guide](https://mrmybal.
 
 ## Installation
 
-Published builds support **Windows 10/11 x64** and require an **OpenGL 3.3** driver.
-The Windows packages include app-local MSVC runtime DLLs. Linux and macOS remain
-intended source targets; complete desktop operation is unverified and no native
-packages for them are supplied in this release.
+Version **0.1.11** supplies Windows 10/11 x64 and Ubuntu 24.04 x64 / glibc 2.39
+packages. The graphical editor requires an **OpenGL 3.3** driver. Windows includes
+app-local MSVC runtime DLLs; Linux uses the distribution's native X11/OpenGL and libcurl libraries.
 
-1. [Download the Windows installer](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.10/CyCodeReader-0.1.10-windows-x64-setup.exe), run Setup for the current user, then open CyCodeReader from the Start menu.
-2. If you prefer a portable copy, [download the portable ZIP](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.10/CyCodeReader-0.1.10-windows-x64-portable.zip). Extract the **entire** ZIP to a writable folder and start `CyCodeReader.exe`, keeping all supplied directories beside it.
-3. Open files and choose a syntax if needed. Install Git separately for its
-   optional file-history tools; configure a provider for the built-in chat; native MCP is included.
+| System | Install | Portable |
+| --- | --- | --- |
+| Windows x64 | [Offline EXE](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-win-x64-setup.exe) | [Complete ZIP](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-win-x64-portable.zip) |
+| Linux x64 | [Offline .run](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-linux-x64-setup.run) · [.deb](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-linux-x64.deb) | [Complete ZIP](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-linux-x64-portable.zip) |
 
-[Release notes and SHA-256 checksums](https://github.com/MrMybal/CyCodeReader/releases/tag/v0.1.10)
-accompany both downloads. Portable settings stay in `data/reader`; installed
-settings use `%LOCALAPPDATA%/CyCodeReader/reader`. Public builds check GitHub
-Releases at startup by default on new installations. An available version is
-proposed inside the application; download, verified installation and restart stay
-under your control. Existing startup-check preferences are preserved; enable
-**Updates → Check for updates at startup** if you previously disabled checks.
-No separate update package needs to be downloaded manually. See
-[installation and updates](https://mrmybal.github.io/CyCodeReader/Documentation.html#/en/updates).
+Extract the **entire** portable ZIP into a writable folder. Keep `_cyinstall/`,
+`portable.flag` and `data/` with the executable when moving it. Each copy uses its
+own engine and updates in place. Portable preferences stay in `data/reader` and
+assistant profiles/jobs in `data/automation`.
+
+[Release notes and SHA-256 checksums](https://github.com/MrMybal/CyCodeReader/releases/tag/v0.1.11) accompany every distribution.
+Updates use **CyInstaller 0.1.0** at source `410d520`, with explicit GitHub mode:
+the configured public GitHub repository, HTTPS and SHA-256 checks. This mode does
+not provide an Ed25519 signature or Windows Authenticode signature. No key or
+GitHub token is shipped. Use **Updates → Open CyInstaller**; normal save/cancel
+prompts remain active before replacement and relaunch.
+
+To migrate a legacy edition, back up its data and run the offline setup in a
+**separate empty folder**. Installed Windows settings keep their existing
+`%LOCALAPPDATA%/CyCodeReader` locations. Existing Ed25519/root-policy installations
+cannot downgrade through an ordinary update; keep their policy or migrate
+manually into a separate installation. See [distribution and migration](Docs/Distribution.md).
+
+Open files and choose a syntax if needed. Git is optional for file history;
+configure a provider for the built-in chat. Native MCP is included. No Python
+runtime is needed. macOS has no published binary in this release.
 
 Open `Documentation/Documentation.html` with its complete `DocData/` directory for
 offline help: no server, CDN or network is required. The [online manual](https://mrmybal.github.io/CyCodeReader/Documentation.html#/en/overview)
-uses the same reader, with navigation, search, images, diagrams and both languages.
+keeps the last published export. The locally generated manual now uses **CyDoc
+0.2.0** (`9837f81`), with a guided beginner path, symptom-led troubleshooting,
+search filters, My space bookmarks/notes and accessible, enlargeable diagrams.
+Manual content is complete in English and French. See the source guides for
+[first steps](.CyDocBuild/manual/en/quickstart.md) and
+[troubleshooting](.CyDocBuild/manual/en/troubleshooting.md). The offline export is included in the packages. The hosted manual keeps its last
+deployment while GitHub Actions remains paused.
 
 ## Source, build and required libraries
 
@@ -219,6 +237,7 @@ see [COPYRIGHT](COPYRIGHT). Third-party components retain their own terms.
 | --- | --- | --- |
 | [CyCode Core](https://github.com/MrMybal/CyCode) | [GPL-3.0-only](licenses/CyCode-Core.txt) · [full GPL](LICENSE) | Shared native documents, text session/transport, processes and paged storage. |
 | [Monocypher](https://monocypher.org/) | [BSD-2-Clause OR CC0-1.0](licenses/Monocypher.txt) | Native immutable payload validation. |
+| [CyInstaller 0.1.0](https://github.com/MrMybal/CyInstaller) | [MIT](licenses/CyInstaller-MIT.txt) | Separate distribution tools; [locked source](cyinstaller-source.lock.json). |
 | [CyUI](https://github.com/MrMybal/CyUI) | [MIT](licenses/CyUI.txt) | Modular native interface, code editor, searchable commands, diagnostics and comparisons. |
 | [Dear ImGui](https://github.com/ocornut/imgui) · [TextEditor](https://github.com/goossens/ImGuiColorTextEdit) | [MIT](licenses/DearImGui.txt) · [MIT](licenses/TextEditor.txt) | Native widgets and the single editor backend supplied through CyUI. |
 | [SDL3](https://github.com/libsdl-org/SDL) | [zlib](licenses/SDL3.txt) | Native windows, input and rendering integration. |
@@ -246,7 +265,7 @@ not automatically grant access to private dependencies.
 - [Product website](https://mrmybal.github.io/CyCodeReader/).
 
 - [English documentation](https://mrmybal.github.io/CyCodeReader/Documentation.html#/en/overview) · [Documentation française](https://mrmybal.github.io/CyCodeReader/Documentation.html#/fr/overview).
-- [Release notes](Docs/Releases/v0.1.10.md) · [Downloads](https://github.com/MrMybal/CyCodeReader/releases).
+- [Release notes](Docs/Releases/v0.1.11.md) · [Downloads](https://github.com/MrMybal/CyCodeReader/releases).
 - [Source repository](https://github.com/MrMybal/CyCodeReader) · [Issue tracker](https://github.com/MrMybal/CyCodeReader/issues).
 - [CyCode Core](https://github.com/MrMybal/CyCode) — the shared native document/project engine.
 - [CyCodeIDE](https://github.com/MrMybal/CyCodeIDE) — the IDE consuming Core and this same graphical `editor/` library.

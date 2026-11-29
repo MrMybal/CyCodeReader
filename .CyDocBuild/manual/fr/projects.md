@@ -2,10 +2,13 @@
 id: projects
 title: Fichiers, dossiers et fenêtres
 description: Gardez des ensembles de fichiers indépendants sans projet d’IDE.
-section: Utiliser Reader
-order: 80
-parent: overview
-sourceRevision: 2
+section: Travailler sur les fichiers
+order: 110
+parent: editing
+sourceRevision: 3
+kind: guide
+previous: editing#layout
+next: version-control#providers
 ---
 
 ## Ensembles de fichiers {#projects}

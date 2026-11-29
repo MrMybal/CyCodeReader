@@ -2,10 +2,13 @@
 id: licences
 title: Licences
 description: Consultez les notices de l’application et des dépendances.
-section: Utiliser Reader
-order: 200
-parent: overview
-sourceRevision: 5
+section: Aide et référence
+order: 330
+parent: troubleshooting
+sourceRevision: 6
+kind: guide
+previous: limits#limits
+next:
 ---
 
 ## Application {#licence}

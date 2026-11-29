@@ -42,6 +42,7 @@ Reader::Reader(Options options,SDL_Window *window) : options_(std::move(options)
         preferences_=Json::parse(readTextFileBytes(readerDataDirectory(options_.installation)/"reader/preferences.json"));
         const auto &settings=preferences_;syntaxPreferences_.load(settings);
         updateCheckOnStartup_=settings.value("checkUpdatesAtStartup",updateCheckOnStartup_);
+        installerPreferencesMigrated_=settings.value("cyInstallerPreferencesMigrated",false);
         theme_=settings.value("theme",theme_); locale_=settings.value("language",locale_);
         density_=settings.value("density",density_);
         textScale_=std::clamp(settings.value("textScale",textScale_),.8f,2.f);
@@ -94,8 +95,7 @@ Reader::~Reader() {
     if (history_.pending.valid()) history_.pending.wait();
     if (history_.diff.pending.valid()) history_.diff.pending.wait();
     for (auto &provider : fileProviders_) if (provider.pending.valid()) provider.pending.wait();
-    if (releaseCheck_.valid()) releaseCheck_.wait();
-    if (updateDownload_.valid()) updateDownload_.wait();
+    if (installerWork_.valid()) installerWork_.wait();
 
 #ifdef CYUI_CODE_LANGUAGE_CATALOGUE
     for (const auto &[id,language] : pluginSyntax_) cyui::unregisterCodeLanguage(id);
@@ -109,7 +109,7 @@ Reader::~Reader() {
         auto settings=baseline?Json::parse(*baseline):preferences_;
         auto pluginOptions=settings.contains("pluginOptions")&&settings.at("pluginOptions").is_object()?settings.at("pluginOptions"):Json::object();
         const auto pluginState=core_.plugins().describe();for(const auto &plugin:pluginState.at("plugins"))pluginOptions[plugin.at("id").get<std::string>()]=plugin.at("options");
-        settings.update(Json{{"checkUpdatesAtStartup",updateCheckOnStartup_},{"pluginOptions",pluginOptions},{"density",density_},{"theme",theme_},{"language",locale_},{"textScale",textScale_},
+        settings.update(Json{{"checkUpdatesAtStartup",updateCheckOnStartup_},{"cyInstallerPreferencesMigrated",installerPreferencesMigrated_},{"pluginOptions",pluginOptions},{"density",density_},{"theme",theme_},{"language",locale_},{"textScale",textScale_},
             {"interfaceVersion",2},{"sidebar",sidebar_},{"whitespace",whitespace_},{"wrap",wrap_},{"minimap",minimap_},{"recent",recent_}});
         syntaxPreferences_.mergeInto(settings);writeTextFileAtomic(path,settings.dump(2),baseline);
     } catch (...) {}
@@ -335,7 +335,7 @@ void Reader::resolveClose(const std::string &choice) {
     if (choice!="cancel" && tab->paged && tab->paged->status().busy) {
         error(std::runtime_error(tr("Wait for the current paged operation.")));return;
     }
-    if (choice=="cancel") { closingPaged_=0;updateOnExit_.reset();closeId_=0; quitting_=false; reload_=false; ImGui::ClosePopupToLevel(0,true); return; }
+    if (choice=="cancel") { closingPaged_=0;closeId_=0; quitting_=false; reload_=false; ImGui::ClosePopupToLevel(0,true); return; }
     if (choice=="save") { try { save(tab);if (tab->paged) { closingPaged_=tab->id;return; } } catch (const std::exception &exception) { error(exception); return; } if (tab->dirty() || dialog_) return; }
     const auto id=closeId_; const bool reload=reload_; closeId_=0; reload_=false; ImGui::ClosePopupToLevel(0,true);
     if (reload) { try {

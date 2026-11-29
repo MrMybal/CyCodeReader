@@ -1426,5 +1426,65 @@
   "All files": {
     "en": "All files",
     "fr": "Tous les fichiers"
+  },
+  "Updated from": {
+    "en": "Updated from",
+    "fr": "Mise à jour depuis"
+  },
+  "Offline result from the update cache.": {
+    "en": "Offline result from the update cache.",
+    "fr": "Résultat hors ligne issu du cache de mise à jour."
+  },
+  "Cached update result.": {
+    "en": "Cached update result.",
+    "fr": "Résultat de mise à jour en cache."
+  },
+  "This update was skipped in CyInstaller.": {
+    "en": "This update was skipped in CyInstaller.",
+    "fr": "Cette mise à jour a été ignorée dans CyInstaller."
+  },
+  "CyInstaller is incomplete. Repair this installation with the trusted setup.": {
+    "en": "CyInstaller is incomplete. Repair this installation with the trusted setup.",
+    "fr": "CyInstaller est incomplet. Réparez cette installation avec le setup de confiance."
+  },
+  "Install the CyInstaller edition in a separate empty folder to enable managed updates. Back up your settings first.": {
+    "en": "Install the CyInstaller edition in a separate empty folder to enable managed updates. Back up your settings first.",
+    "fr": "Installez l’édition CyInstaller dans un autre dossier vide pour activer les mises à jour gérées. Sauvegardez d’abord vos réglages."
+  },
+  "Open official downloads": {
+    "en": "Open official downloads",
+    "fr": "Ouvrir les téléchargements officiels"
+  },
+  "Retry CyInstaller startup": {
+    "en": "Retry CyInstaller startup",
+    "fr": "Réessayer le démarrage de CyInstaller"
+  },
+  "Online update checks are disabled in this development build.": {
+    "en": "Online update checks are disabled in this development build.",
+    "fr": "Les recherches de mises à jour en ligne sont désactivées dans cette compilation de développement."
+  },
+  "Retry saving update settings": {
+    "en": "Retry saving update settings",
+    "fr": "Réessayer l’enregistrement des réglages de mise à jour"
+  },
+  "Open CyInstaller": {
+    "en": "Open CyInstaller",
+    "fr": "Ouvrir CyInstaller"
+  },
+  "Open startup recovery": {
+    "en": "Open startup recovery",
+    "fr": "Ouvrir la récupération du démarrage"
+  },
+  "Cancel check": {
+    "en": "Cancel check",
+    "fr": "Annuler la recherche"
+  },
+  "CyInstaller handles release notes, signatures, download, installation and rollback. Opening its window keeps Reader open; save prompts remain active when an accepted update requests closure.": {
+    "en": "CyInstaller handles release notes, signatures, download, installation and rollback. Opening its window keeps Reader open; save prompts remain active when an accepted update requests closure.",
+    "fr": "CyInstaller gère les notes de version, signatures, téléchargement, installation et retour arrière. Ouvrir sa fenêtre laisse Reader ouvert ; les demandes d’enregistrement restent actives lorsqu’une mise à jour acceptée demande la fermeture."
+  },
+  "Automatic update checks are disabled in CyInstaller.": {
+    "en": "Automatic update checks are disabled in CyInstaller.",
+    "fr": "Les recherches automatiques de mises à jour sont désactivées dans CyInstaller."
   }
 }

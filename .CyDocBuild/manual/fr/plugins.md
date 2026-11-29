@@ -2,10 +2,13 @@
 id: plugins
 title: Gérer les extensions
 description: Consultez commandes, options et syntaxes des extensions.
-section: Utiliser Reader
-order: 120
-parent: overview
-sourceRevision: 2
+section: Configurer Reader
+order: 220
+parent: settings
+sourceRevision: 3
+kind: guide
+previous: settings#appearance
+next: mcp#connection
 ---
 
 ## Extensions {#extensions}

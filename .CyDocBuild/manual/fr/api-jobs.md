@@ -2,9 +2,12 @@
 id: api-jobs
 title: Tâches durables
 description: Opérations publiques pour Tâches durables.
-section: API et extensions
+section: Référence API
 parent: api-links
-order: 105
+previous: api-links#contract
+next:
+kind: api
+order: 515
 sourceRevision: 2
 ---
 

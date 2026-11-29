@@ -2,9 +2,12 @@
 id: api-jobs
 title: Durable jobs
 description: Public operations for Durable jobs.
-section: API and extensions
+section: API reference
 parent: api-links
-order: 105
+previous: api-links#contract
+next:
+kind: api
+order: 515
 revision: 2
 ---
 

@@ -24,7 +24,8 @@ def prepare():
     dependency_lock = hashlib.sha256((WORK / 'package-lock.json').read_bytes()).hexdigest()
     if stamp.is_file() and package.is_file() and (installed / 'dist/viewer.js').is_file():
         recorded = json.loads(stamp.read_text('utf-8'))
-        if recorded == {'revision': lock['revision'], 'packageSha256': hashlib.sha256(package.read_bytes()).hexdigest(), 'dependencyLockSha256': dependency_lock}:
+        installed_version = json.loads((installed / 'package.json').read_text('utf-8'))['version']
+        if installed_version == lock['version'] and recorded == {'revision': lock['revision'], 'packageSha256': hashlib.sha256(package.read_bytes()).hexdigest(), 'dependencyLockSha256': dependency_lock}:
             return node, installed
     source = WORK / '.cache' / ('source-' + lock['revision'][:7])
     source.parent.mkdir(parents=True, exist_ok=True)

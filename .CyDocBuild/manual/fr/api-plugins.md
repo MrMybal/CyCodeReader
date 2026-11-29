@@ -2,9 +2,12 @@
 id: api-plugins
 title: Extensions
 description: Opérations publiques pour Extensions.
-section: API et extensions
+section: Référence API
 parent: api-links
-order: 103
+previous: api-links#contract
+next:
+kind: api
+order: 513
 sourceRevision: 2
 ---
 

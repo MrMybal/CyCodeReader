@@ -1,11 +1,13 @@
 ---
 id: settings
-title: Apparence et filtres
-description: Réglez thèmes, taille du texte et préférences de vues.
-section: Utiliser Reader
-order: 90
-parent: editing
-sourceRevision: 3
+title: Configurer Reader
+description: Choisissez l’apparence, la langue et les préférences enregistrées.
+section: Configurer Reader
+order: 200
+sourceRevision: 4
+kind: guide
+previous: version-control#providers
+next: troubleshooting#troubleshooting
 ---
 
 ## Apparence {#appearance}

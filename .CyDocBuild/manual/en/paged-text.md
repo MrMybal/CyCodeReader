@@ -2,16 +2,19 @@
 id: paged-text
 title: Large UTF-8 files
 description: Edit large files through native storage and asynchronous pages.
-section: Using Reader
-order: 35
+section: Work with files
+order: 100
 parent: editing
-revision: 4
+revision: 5
+kind: guide
+previous: editing#encoding
+next: troubleshooting#large-files
 ---
 
 ## Open and navigate {#paged}
 
-Version 0.1.7 opens files above 4 MiB in **Paged UTF-8** mode.
-Public v0.1.6 installers predate this feature. Import and line indexing run in the
+Files above 4 MiB open in **Paged UTF-8** mode.
+Import and line indexing run in the
 background; the tab announces progress or an import error. Invalid UTF-8, binary,
 UTF-16 and explicit Windows-1252 are refused without converting the source. Small
 files and new drafts retain their ordinary editor and encoding choices.
@@ -57,9 +60,7 @@ require ordinary documents. Their existing behaviour remains available there.
 
 Paged tabs are local native documents; the standalone SDK/MCP session currently
 exposes ordinary documents only. Durable crash recovery is unavailable. Unsaved
-paged edits and cancelled input are volatile; save useful work explicitly. The
-missing common Core session/recovery and CyUI streaming-lexer contracts are
-documented in the source developer guide. See [all limits](doc:limits#limits).
+paged edits and cancelled input are volatile; save useful work explicitly. See [all limits](doc:limits#limits) and the [large-file checks](doc:troubleshooting#large-files).
 
 
 Zig/ZON use the same cached full lexical context and fragment-local UTF-8 spans.

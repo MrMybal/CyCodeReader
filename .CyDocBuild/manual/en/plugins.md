@@ -2,10 +2,13 @@
 id: plugins
 title: Manage extensions
 description: Inspect commands, options and syntax contributions.
-section: Using Reader
-order: 120
-parent: overview
-revision: 2
+section: Configure Reader
+order: 220
+parent: settings
+revision: 3
+kind: guide
+previous: settings#appearance
+next: mcp#connection
 ---
 
 ## Extensions {#extensions}

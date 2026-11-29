@@ -1,4 +1,4 @@
-"""Prepare public-release Windows x64 portable ZIP and per-user Inno installer.
+"""Prepare Windows x64 payloads and GitHub-mode CyInstaller releases locally.
 
 No publication, credential lookup or application launch is performed.
 """
@@ -11,7 +11,6 @@ import re
 import shutil
 import subprocess
 import tempfile
-import zipfile
 from verify_documentation import verify as verify_documentation
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +40,7 @@ def allowed(name):
         stem = part.split('.')[0].upper()
         if stem in {'CON', 'PRN', 'AUX', 'NUL'} or re.fullmatch(r'(COM|LPT)[0-9]', stem):
             return False
-    return (name in {'CyCodeReader.exe', 'CyCodeReaderUpdater.exe', 'portable.flag',
+    return (name in {'CyCodeReader.exe', 'CyCodeReader', 'portable.flag',
                      'installed.flag', 'package-files.json', 'LICENSE', 'COPYRIGHT',
                      'THIRD_PARTY_NOTICES.md'} or
             (len(parts) == 1 and name.endswith('.dll')) or
@@ -77,92 +76,100 @@ def write_manifest(stage, app_version):
     return files_in(stage)
 
 
-def portable_zip(stage, destination, app_version):
-    (stage / 'portable.flag').write_text('CyCodeReader portable\n', 'utf-8')
-    names = write_manifest(stage, app_version)
-    # Stored ZIP is standard/extractable everywhere and lets the native helper
-    # use a small, bounded parser without another runtime or archive library.
-    with zipfile.ZipFile(destination, 'w', compression=zipfile.ZIP_STORED, allowZip64=False) as archive:
-        for name in names:
-            entry = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
-            entry.compress_type = zipfile.ZIP_STORED
-            entry.create_system = 0
-            entry.external_attr = 0x20
-            archive.writestr(entry, (stage / name).read_bytes())
-    if destination.stat().st_size > MAX_SIZE:
-        raise RuntimeError('Portable archive exceeds native updater limit')
-    with zipfile.ZipFile(destination) as archive:
-        if archive.testzip() is not None or sorted(archive.namelist()) != names:
-            raise RuntimeError('Portable archive verification failed')
-
-
-def find_iscc(explicit):
-    candidates = [explicit, shutil.which('ISCC')]
-    for variable in ('ProgramFiles', 'ProgramFiles(x86)', 'LOCALAPPDATA'):
-        base = Path(os.environ.get(variable, '.'))
-        for suffix in ('Inno Setup 7/ISCC.exe', 'Inno Setup 6/ISCC.exe',
-                       'Programs/Inno Setup 7/ISCC.exe', 'Programs/Inno Setup 6/ISCC.exe'):
-            candidates.append(base / suffix)
-    return next((Path(p) for p in candidates if p and Path(p).is_file()), None)
-
-
-def validate_build(info, app_version, configuration, require_public_updates=False):
-    if info['version'] != app_version or info['platform'] != 'Windows' or info['architecture'] != 'x64':
-        raise RuntimeError('Package requires a matching Windows x64 build')
+def validate_build(info, app_version, configuration, require_public_updates=False, platform="Windows"):
+    if info['version'] != app_version or info['platform'] != platform or info['architecture'] != 'x64':
+        raise RuntimeError('Package requires a matching '+platform+' x64 build')
     if configuration != 'Release':
         raise RuntimeError('Only Release builds may be packaged')
     if require_public_updates and info.get('publicUpdates') != 'ON':
         raise RuntimeError('Public release packages require a build with --public-updates')
 
 
+def engine_binaries(directory):
+    """Accept only engine bytes from the reviewed official release."""
+    receipt = json.loads((directory / 'engine-receipt.json').read_text(encoding='utf-8'))
+    lock = json.loads((ROOT / 'cyinstaller-source.lock.json').read_text(encoding='utf-8'))
+    if receipt.get('revision') != lock['revision']:
+        raise RuntimeError('CyInstaller revision mismatch')
+    names=set(receipt.get('binaries', {}))
+    if names not in ({'cyinstall.exe','cyinstall-ui.exe'}, {'cyinstall','cyinstall-ui'}):
+        raise RuntimeError('Both native CyInstaller tools are required')
+    for name, expected in receipt['binaries'].items():
+        if Path(name).name != name or hashlib.sha256((directory / name).read_bytes()).hexdigest() != expected:
+            raise RuntimeError('CyInstaller binary SHA-256 mismatch')
+    return directory
+
+
+def publisher_configured(manifest):
+    return manifest.get('signing') == {'mode': 'github'}
+
+
+def release_command(engine, manifest, stage, portable_stage, app_version, output, previous=None, platform='win-x64'):
+    command = [str(engine / ('cyinstall.exe' if platform.startswith('win-') else 'cyinstall')), 'release',
+               '--manifest', str(manifest), '--changelog', str(ROOT / 'CHANGELOG.md'),
+               '--app-dir', str(stage), '--portable-app-dir', str(portable_stage),
+               '--version', app_version, '--platform', platform, '--out', str(output)]
+    if previous:
+        previous = previous.resolve()
+        metadata = json.loads(previous.read_text(encoding='utf-8'))
+        if metadata.get('app_id') != 'mrmybal.cycodereader':
+            raise RuntimeError('Previous update metadata belongs to another application')
+        command.extend(['--previous', str(previous)])
+    return command
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--build', type=Path, default=ROOT / 'runtime/build-vs')
+    parser.add_argument('--build', type=Path, default=ROOT / 'runtime/build-cyinstaller-vs')
     parser.add_argument('--configuration', default='Release')
-    parser.add_argument('--output', type=Path, default=ROOT / 'dist')
-    parser.add_argument('--iscc', type=Path)
-    parser.add_argument('--portable-only', action='store_true')
-    parser.add_argument('--require-public-updates', action='store_true',
-                        help='Refuse public release packages with GitHub update checks disabled')
+    parser.add_argument('--output', type=Path, default=ROOT / 'runtime/releases/0.1.11-win')
+    parser.add_argument('--engine', type=Path, default=ROOT / 'runtime/tools/cyinstaller-410d520/win-x64')
+    parser.add_argument('--previous', type=Path)
+    parser.add_argument('--require-public-updates', action='store_true')
     args = parser.parse_args()
     build, output = args.build.resolve(), args.output.resolve()
-    info = json.loads((build / 'distribution-build.json').read_text('utf-8'))
+    info = json.loads((build / 'distribution-build.json').read_text(encoding='utf-8'))
     app_version = version()
-    validate_build(info, app_version, args.configuration, args.require_public_updates)
-    iscc = find_iscc(args.iscc)
-    if not args.portable_only and not iscc:
-        raise RuntimeError('Inno Setup 6.3+ ISCC.exe is required; select --iscc or --portable-only')
+    validate_build(info, app_version, args.configuration, True)
+    if output.exists() and any(output.iterdir()):
+        raise RuntimeError('Select a new empty output directory')
+    manifest_data = json.loads((ROOT / '.cyinstaller/cyinstaller.json').read_text(encoding='utf-8'))
+    if not publisher_configured(manifest_data):
+        raise RuntimeError('This distribution explicitly requires signing.mode github')
+    engine = engine_binaries(args.engine.resolve())
     output.mkdir(parents=True, exist_ok=True)
-    prefix = f'CyCodeReader-{app_version}-windows-x64-'
-    artifacts = [output / (prefix + 'portable.zip')]
-    with tempfile.TemporaryDirectory(prefix='reader-package-', dir=output) as temporary:
-        stage = Path(temporary) / 'files'
-        subprocess.run([find_cmake(build), '--install', str(build), '--config',
-                        args.configuration, '--prefix', str(stage)], check=True)
-        for name in ('CyCodeReader.exe', 'CyCodeReaderUpdater.exe', 'locales/ui.json',
-                     'fonts/JetBrainsMono-Regular.ttf', 'licenses/JetBrainsMono-OFL.txt',
-                     'LICENSE', 'COPYRIGHT', 'msvcp140.dll', 'vcruntime140.dll',
-                     'app/cycodereader_cli.exe','app/msvcp140.dll','app/vcruntime140.dll','app/import_legacy_jobs.py',
-                     'icons/CyCodeReader.png', 'icons/CyCodeReader.ico',
-                     'icons/CyCodeReader-document.png', 'icons/CyCodeReader-document.ico',
-                     'plugins/git.json', 'plugins/reader_git_plugin.dll'):
-            if not (stage / name).is_file():
-                raise RuntimeError(f'Incomplete standalone package: {name}')
-        portable_zip(stage, artifacts[0], app_version)
-        if not args.portable_only:
-            (stage / 'portable.flag').unlink()
-            (stage / 'installed.flag').write_text('CyCodeReader per-user installation\n', 'utf-8')
-            write_manifest(stage, app_version)
-            subprocess.run([str(iscc), f'/DAppVersion={app_version}', f'/DSourceDir={stage}',
-                            f'/DOutputDir={output}', str(ROOT / 'packaging/windows.iss')], check=True)
-            artifacts.append(output / (prefix + 'setup.exe'))
-    for file in artifacts:
-        if not file.is_file() or file.stat().st_size > MAX_SIZE:
-            raise RuntimeError(f'Invalid release artifact: {file.name}')
-    sums = ''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n' for p in artifacts)
-    (output / 'SHA256SUMS.txt').write_text(sums, 'ascii')
-    print(json.dumps({'version': app_version, 'publicUpdates': info['publicUpdates'],
-                      'artifacts': [str(p) for p in artifacts]}, indent=2))
+    with tempfile.TemporaryDirectory(prefix='reader-package-', dir=output.parent) as temporary:
+        work = Path(temporary)
+        stage = work / 'installed'
+        subprocess.run([find_cmake(build), '--install', str(build), '--config', args.configuration,
+                        '--prefix', str(stage)], check=True)
+        for name in ('CyCodeReader.exe', 'app/cycodereader_cli.exe', 'msvcp140.dll', 'vcruntime140.dll',
+                     'app/msvcp140.dll', 'app/vcruntime140.dll', 'plugins/reader_git_plugin.dll'):
+            if not (stage / name).is_file(): raise RuntimeError('Incomplete payload: ' + name)
+        if (stage / '_cyinstall').exists() or (stage / 'CyCodeReaderUpdater.exe').exists():
+            raise RuntimeError('Payload contains obsolete or fabricated update metadata')
+        (stage / 'installed.flag').write_text('CyCodeReader installed\n', encoding='utf-8')
+        write_manifest(stage, app_version)
+        portable = work / 'portable'
+        shutil.copytree(stage, portable)
+        (portable / 'installed.flag').unlink()
+        (portable / 'portable.flag').write_text('CyCodeReader portable\n', encoding='utf-8')
+        write_manifest(portable, app_version)
+        config = work / 'configuration';(config / 'assets').mkdir(parents=True)
+        shutil.copyfile(ROOT / 'icons/CyCodeReader.ico', config / 'assets/CyCodeReader.ico')
+        shutil.copyfile(ROOT / 'LICENSE', config / 'assets/LICENSE.txt')
+        manifest = config / 'cyinstaller.json'
+        manifest.write_text(json.dumps(manifest_data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+        command = release_command(engine, manifest, stage, portable, app_version, output, args.previous)
+        subprocess.run([str(engine / 'cyinstall.exe'), 'manifest', 'validate', str(manifest)], check=True)
+        subprocess.run(command, check=True)
+    expected = ['update.json', 'cyinstaller.json', 'cyinstall-win-x64.zip',
+                f'CyCodeReader-{app_version}-win-x64.zip', f'CyCodeReader-{app_version}-win-x64-setup.exe',
+                'CyCodeReader-win-x64-websetup.exe', f'CyCodeReader-{app_version}-win-x64-portable.zip',
+                f'CyCodeReader-{app_version}-win-x64-portable-payload.zip', 'SHA256SUMS.txt']
+    if any(not (output / name).is_file() for name in expected): raise RuntimeError('Incomplete CyInstaller release')
+    if (output / 'update.json.sig').exists(): raise RuntimeError('GitHub mode must not advertise an Ed25519 signature')
+    print(f'Generated Windows x64 installed and autonomous portable artifacts: {output}')
 
 
 if __name__ == '__main__':

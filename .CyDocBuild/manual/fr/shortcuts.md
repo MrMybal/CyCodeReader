@@ -2,10 +2,13 @@
 id: shortcuts
 title: Raccourcis clavier
 description: Retrouvez les raccourcis d’édition, recherche, palettes et aide.
-section: Utiliser Reader
-order: 60
-parent: overview
-sourceRevision: 3
+section: Configurer Reader
+order: 210
+parent: settings
+sourceRevision: 4
+kind: guide
+previous: settings#appearance
+next:
 ---
 
 ## Touches {#shortcuts}

@@ -2,10 +2,13 @@
 id: comparison-api
 title: Comparison provider API
 description: Return read-only snapshots through declared service commands.
-section: Using Reader
-order: 150
-parent: plugins
-revision: 2
+section: API reference
+order: 501
+parent: api-links
+revision: 3
+kind: api
+previous: api-links#contract
+next:
 ---
 
 ## Contract {#contract}

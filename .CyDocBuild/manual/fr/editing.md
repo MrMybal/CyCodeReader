@@ -2,10 +2,12 @@
 id: editing
 title: Modifier et enregistrer
 description: Travaillez avec les documents en mémoire, l’annulation et les changements externes.
-section: Utiliser Reader
-order: 30
-parent: overview
-sourceRevision: 5
+section: Travailler sur les fichiers
+order: 40
+sourceRevision: 6
+kind: guide
+previous: tour#interface
+next: search#find
 ---
 
 ## Documents {#documents}
@@ -13,6 +15,11 @@ sourceRevision: 5
 Chaque onglet possède un document natif et une révision. L’édition, les curseurs multiples, sélections, indentations, correspondances de délimiteurs et replis agissent sur son texte en mémoire. Annuler/Rétablir restaure les modifications prises en charge ; ouvrir une comparaison ou appliquer un filtre ne modifie pas le document.
 
 L’enregistrement contrôle l’état initial du disque et utilise un remplacement atomique protégé. Un fichier modifié ailleurs provoque un conflit au lieu de remplacer silencieusement les nouveaux octets. Examinez-le avant rechargement ou Enregistrer sous. Recharger peut abandonner du texte non enregistré et demande un choix adapté. Enregistrer sous contrôle les fichiers existants et les autres destinations ouvertes. Un document en lecture seule refuse les modifications.
+
+
+```diagram
+{"type":"flow","title":"Quand une modification atteint le disque","description":"La saisie modifie le texte en mémoire. Seul un enregistrement explicite écrit le fichier après vérification des conflits.","nodes":[{"id":"file","label":"Ouvrir le fichier","x":0,"y":0},{"id":"buffer","label":"Modifier en mémoire","x":230,"y":0},{"id":"save","label":"Enregistrer explicitement","x":460,"y":0}],"edges":[{"from":"file","to":"buffer"},{"from":"buffer","to":"save","label":"Ctrl+S"}]}
+```
 
 ## Encodage {#encoding}
 
@@ -30,24 +37,11 @@ Les guides de blocs multilignes suivent les accolades ; les listes de paramètre
 
 ## Aides locales au code {#assistance}
 
-La prochaine compilation des sources propose pendant la saisie les identifiants
-déjà présents dans le document ordinaire et les mots-clés/types du langage actif.
-Ctrl+Espace ouvre la même liste ; Entrée ou Tab valide, Échap ferme. Les identifiants
-répétés sont prioritaires. Cette complétion locale ne résout pas les types du projet,
-les membres ou les imports. Commentaires et chaînes sont exclus de son index.
+Dans les documents ordinaires, la saisie propose les identifiants déjà présents dans le fichier et les mots-clés/types de la langue active. Ctrl+Espace ouvre la même liste ; Entrée ou Tab accepte une proposition et Échap la ferme. Les identifiants répétés sont prioritaires. Commentaires et chaînes sont exclus de l’index des mots de code. Cette complétion textuelle locale ne résout pas les types ou membres du projet et n’ajoute pas d’importations.
 
-Sélectionnez un identifiant entier sur une ligne pour surligner ses autres
-occurrences exactes. Ces marques disparaissent avec la sélection et coexistent
-avec la recherche, sans modifier le texte ni l’annulation.
+Sélectionnez un identifiant complet sur une ligne pour surligner ses autres occurrences exactes. Les marques disparaissent avec la sélection et coexistent avec la recherche. Elles ne modifient ni texte ni annulation.
 
-En C, C++/Unreal et C#, Entrée après une ouverture de bloc de fonction/contrôle
-place l’accolade sur la ligne suivante, indente le corps et aligne la fermeture.
-Espaces ou tabulations suivent la politique de l’éditeur ; une annulation restaure
-le texte initial. Accolades d’initialisation, commentaires et chaînes ne sont pas
-reformatés comme des en-têtes de fonction. Il s’agit des blocs pendant la saisie,
-pas d’un passage complet Rider/clang-format. Les fichiers paginés gardent leurs
-limites documentées. La 0.1.7 publique précède cette correction des sources. Le
-fournisseur de complétion propre à l’application hôte reste prioritaire.
+En C, C++/Unreal et C#, Entrée après une ouverture de bloc de fonction/contrôle place l’accolade sur la ligne suivante, indente le corps et aligne la fermeture. Une annulation restaure le texte initial. Accolades d’initialisation, commentaires et chaînes ne sont pas reformatés comme des en-têtes de fonction. Cette aide intervient pendant la saisie ; ce n’est pas un passage complet Rider/clang-format. Le [profil paginé](doc:paged-text#limits) possède moins de fonctions d’édition.
 
 ## Fermer Reader {#close}
 

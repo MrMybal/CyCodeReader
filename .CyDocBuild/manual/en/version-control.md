@@ -2,15 +2,26 @@
 id: version-control
 title: Compare files and Git revisions
 description: Review read-only snapshots of live tabs and repository data.
-section: Using Reader
-order: 110
-parent: overview
-revision: 2
+section: Work with files
+order: 120
+parent: editing
+revision: 3
+kind: guide
+previous: search#results
+next: settings#appearance
 ---
 
 ## Compare {#providers}
 
 Compare selects two live tabs, an external disk file or the last saved version. Unsaved text is included. Choose side-by-side/unified layout, search and previous/next change. Both sides share the scrolling canvas. Source documents and disk files are unchanged. Refresh stale snapshots after editing.
+
+## Try comparing two drafts {#compare-practice}
+
+**Goal:** see a text difference without editing either source. You need two ordinary documents; neither Git nor saved files are required.
+
+```steps
+{"items":[{"title":"Prepare two documents","body":"Use Ctrl+N twice. Put `status = draft` in one tab and `status = ready` in the other.","result":"Two distinct editable tabs are open.","troubleshooting":"Paged documents are not used in whole-text comparisons; use small drafts for this exercise."},{"title":"Choose both sides","body":"Open Compare → Compare files. Select the two tabs as Left document and Right document, then choose Compare.","result":"A read-only comparison highlights the changed line.","troubleshooting":"Choose two different tabs. See [comparison checks](doc:troubleshooting#git) for optional Git providers."},{"title":"Review without applying","body":"Switch between split/unified views and previous/next change. Close the comparison when finished.","result":"The drafts still contain their original text. Comparison does not merge or save them. Refresh the snapshot after further edits."}]}
+```
 
 ## Git comparisons {#git}
 

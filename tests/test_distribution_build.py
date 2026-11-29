@@ -27,5 +27,15 @@ class DistributionBuildTests(unittest.TestCase):
             validate_build(self.build, '0.1.4', 'Debug', True)
 
 
+class LinuxDistribution(unittest.TestCase):
+    def test_linux_requires_matching_release_and_public_updates(self):
+        info={'version':'0.1.11','platform':'Linux','architecture':'x64','publicUpdates':'ON'}
+        validate_build(info,'0.1.11','Release',True,platform='Linux')
+        for field,value in [('version','0.1.10'),('platform','Windows'),('architecture','arm64'),('publicUpdates','OFF')]:
+            with self.assertRaises(RuntimeError):
+                validate_build({**info,field:value},'0.1.11','Release',True,platform='Linux')
+        with self.assertRaises(RuntimeError):validate_build(info,'0.1.11','Debug',True,platform='Linux')
+
+
 if __name__ == '__main__':
     unittest.main()

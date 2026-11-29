@@ -1,133 +1,126 @@
-# Windows distributions and public updates
+<a id="windows-distribution-and-cyinstaller"></a>
 
-Two Windows 10/11 x64 formats share the CMake project version. Preparation does
-not publish releases or access private releases. The updater has no token lookup,
-credential storage or authentication. Online checks are **disabled by default**
-until the public release build explicitly enables them.
+# Distribution and CyInstaller
 
-## Editions and storage
+CyCodeReader **0.1.11** uses the official CyInstaller **0.1.0** release at
+`410d520f2f7298f61f8046b27d1e7ce0f338a37a`. The permanent application ID remains
+`mrmybal.cycodereader`. Source and tool hashes are pinned in
+[cyinstaller-source.lock.json](../cyinstaller-source.lock.json).
 
-The Inno Setup installer is per-user (`PrivilegesRequired=lowest`), normally at
-`%LOCALAPPDATA%/Programs/CyCodeReader`. It installs Start menu and optional desktop
-shortcuts, Windows uninstall registration, EN/FR setup, application resources,
-the native updater and app-local MSVC runtime DLLs. `installed.flag` selects
-preferences and optional MCP descriptors under `%LOCALAPPDATA%/CyCodeReader`.
-Uninstall preserves these user preferences. It neither changes file associations
-nor installs Python/the optional SDK. Installed Reader instances hold an app
-mutex checked by Setup; no application is forcibly closed. Setup refuses a
-destination containing `portable.flag`, preserving that edition's settings.
+## Ownership and installed layout
 
-The portable ZIP contains `portable.flag`. Extract the complete ZIP to a writable
-directory; preferences, bridge descriptors and update cache stay in its `data/`
-folder. Development builds without either marker retain their previous adjacent
-data directory and cannot update themselves. Neither edition requires Python for
-editing or updating. The optional MCP SDK retains its separate setup procedure.
-An OpenGL 3.3 driver is required. Native ARM64, Linux/macOS distribution/updating
-and clean-machine execution remain outside the locally validated scope.
+`src/CyInstallerAdapter.*` is the only update-process adapter. It executes the
+current copy's `_cyinstall/cyinstall[.exe]` and `cyinstall-ui[.exe]`, with bounded
+output, cancellation, argv and checked final protocol results. Startup validates
+the receipt's app ID and installation root before `startup`/`confirm`. Errors and
+cached results are displayed distinctly. Opening the update window keeps Reader
+running; accepting an update uses normal close/save/discard/cancel handling.
+CyInstaller handles replacement, relaunch with `--cy-updated-from` and rollback.
+Full document/Undo session restoration is not implemented; save drafts before
+updating and reopen files as necessary.
 
-## Local preparation
+Windows user installation defaults to
+`%LOCALAPPDATA%/Programs/CyCodeReader-CyInstaller`, leaving preferences at
+`%LOCALAPPDATA%/CyCodeReader/reader` and native assistant data in the adjacent
+`automation` directory. The first setup refuses a nonempty destination. Linux
+user installation defaults to `~/.local/opt/CyCodeReader-CyInstaller`; installed
+data uses `$XDG_DATA_HOME/CyCodeReader` or `~/.local/share/CyCodeReader`. Debian
+installation uses the engine's system package layout. Do not run the editor as root.
+
+Portable copies keep their existing layout: `data/reader`, `data/automation`,
+`data/updates`, `data/reports`. The manifest preserves the complete `data/` tree.
+Engine-generated portable metadata stores relative paths and `install_dir: "."`.
+Reader checks those paths, UTF-8 locations and containment, including symlinks.
+Move the whole directory, including `_cyinstall/`, `portable.flag` and `data/`.
+A different working directory does not select a different installation.
+
+<a id="reproducible-local-tools-and-unsigned-preparation"></a>
+## Reproducible local tools and packaging
+
+Download the exact official engine archives specified by the lock. Compare their
+SHA-256 against the lock and official release checksums **before executing** them.
+Extract each archive into an isolated platform directory. Keep a private
+`engine-receipt.json` with `revision` and `binaries` (both filenames and SHA-256).
+The packagers reject incomplete/mismatching receipts. Downloaded tools, receipts,
+private reports and test data stay under ignored `runtime/`, outside Git/payloads.
+`scripts/build_cyinstaller.py` remains an optional source-locked tool build;
+release packaging below uses the verified official release binaries.
 
 ```sh
-python scripts/fetch_dependencies.py
-python scripts/build.py
-python scripts/package_windows.py --iscc "C:/path/to/Inno Setup/ISCC.exe"
+python -B scripts/build.py --build-dir runtime/build-cyinstaller-vs --public-updates
+python -B scripts/package_windows.py --build runtime/build-cyinstaller-vs --engine runtime/tools/cyinstaller-410d520/win-x64 --output runtime/releases/0.1.11-win
+# In the existing Linux/WSL source/build environment:
+python3 -B scripts/package_linux.py --build runtime/build-linux --engine /path/to/verified/linux-x64 --output /path/to/empty/linux-release
 ```
 
-Inno Setup 6.7+ or 7 is a build tool; its official compiler supports portable
-deployment. `--portable-only` creates only the ZIP if ISCC is unavailable.
-`build.py --deps PATH` reuses a pinned dependency cache, and `--cyui PATH` selects
-a clean checkout at the locked revision. No checkout is reset.
+Production builds keep tests OFF. Under WSL, build and package on the native Linux
+filesystem to preserve Unix permissions, then copy the finished assets. Linux
+uses Release/Ninja, pinned dependencies,
+and may use `CYCODE_READER_PREBUILT_DOCUMENTATION` for a verified, complete offline
+manual generated from the same source version. Build paths are remapped. Windows
+packages include app-local MSVC runtimes; Linux requires Ubuntu 24.04 x64 / glibc
+2.39, libcurl, the system certificate store and X11/OpenGL libraries. Graphical rendering requires OpenGL 3.3.
 
-Files in `dist/` are `CyCodeReader-<version>-windows-x64-setup.exe`,
-`CyCodeReader-<version>-windows-x64-portable.zip` and `SHA256SUMS.txt`.
-Packaging uses a clean CMake installation, an allowlist and a package manifest;
-development caches, SDK wheels, credentials, preferences, debug symbols and
-sources are excluded. Standard **stored ZIP entries without compression** avoid
-another archive library or runtime in the updater. ZIP64, archives over 256 MiB
-and more than 4096 files are unsupported. `package-files.json` lists managed files.
-The original application/document PNG and multi-resolution ICO files under
-`icons/` are included. Executable and Setup resources use the application ICO,
-the wizard header and native Reader interface use the transparent application
-PNG, and shortcuts inherit the executable's first icon. Artwork prompt metadata
-is not deployed.
-The Git comparison plugin manifest/library are also required package contents.
-Git itself is an external dependency discovered in PATH; installation and updates
-do not install Git or change repository configuration.
+CyInstaller `release --portable-app-dir` creates both user portable ZIP and updater
+portable payload; do not replace either with a manually assembled receipt. The
+complete release publishes offline/web Windows setup, Linux `.run`/`.deb`, ordinary
+payload ZIPs, user portable ZIPs, portable payloads, engine ZIPs, `cyinstaller.json`,
+`update.json` and `SHA256SUMS.txt`. Merge platform artifacts and use
+`cyinstall release-manifest` to regenerate the common update metadata, then hash
+the complete asset set. There is no publisher APT repository.
 
-## When the repository is public
+<a id="initial-publisher-trust-and-signed-releases"></a>
+## Explicit GitHub trust
 
-1. Make Reader and its required pinned CyUI revision accessible to the build
-   runner. CyUI is a separate prerequisite; no private dependency token is added.
-2. Keep the CMake version and stable release tag consistent (`0.1.1` / `v0.1.1`).
-3. Build with `python scripts/build.py --public-updates`, then package both formats.
-   `release-windows.yml` enables this automatically for a public repository event.
-4. A public tagged push builds and publishes the complete GitHub Release. Manual
-   or private runs preserve workflow artifacts without publishing. Publication
-   uses GitHub's ephemeral workflow identity, never an application/local token.
-5. Exercise the full online update path with two successive public versions.
-   This acceptance is explicitly deferred until the repository is public.
+The manifest contains exactly `"signing": {"mode": "github"}`. No publisher key,
+`--key`, detached signature or signing workflow is used. GitHub mode trusts the
+configured public repository over HTTPS and validates SHA-256. Hashes detect
+corruption but are not an independent cryptographic publisher signature. The
+application has no embedded GitHub token and does not change repository visibility.
+Anonymous network updates require anonymously accessible release assets.
 
-Version 0.1.1 was the first public beta and used GitHub's prerelease flag.
-The current release profile uses `prerelease: false` so subsequent numeric
-releases are available through `/releases/latest`. The application still has
-beta maturity; this public update-channel flag does not change that status.
-The workflow publishes the notes from `Docs/Releases/v<version>.md`.
-GitHub drafts and releases marked as prereleases remain excluded from updates.
+For subsequent releases use `--previous <previous update.json>` when retaining
+update history. Public Reader releases through 0.1.10 used the legacy updater,
+without CyInstaller trust state. A custom Ed25519/root-policy installation still
+refuses a normal downgrade to GitHub mode. Retain its signing policy or migrate
+manually into a different installation; never edit installed policy to bypass it.
 
-The workflow needs publicly reachable dependencies; local build success does not
-establish hosted CI success. The current CyUI pin must be published/accessibly
-licensed before another machine can reproduce the build. Public binary recipients
-need the exact corresponding GPL sources and dependency notices as in README.md.
-Code signing is not configured. If added, sign the application/helper before
-packaging and the installer before computing/uploading its final digest.
+## First migration and recovery
 
-## Recover from an older update launcher
+Close Reader and all console/MCP writers. Back up installed data or the complete
+portable `data/` outside both program directories. Install the trusted current
+offline setup into a **separate empty folder**. Verify the application and data
+before separately removing the legacy program; preserve shared configuration.
+Restore portable profiles only into absent corresponding destination folders;
+never merge job stores or overwrite an active profile automatically. Projects
+stay at their original locations. The old `Invalid update arguments` failure
+can be bypassed by this direct manual migration.
 
-Versions 0.1.4 and 0.1.5 can show **Invalid update arguments** before installation
-when the installation directory ends in a backslash. The old launcher quotes the
-path without escaping its final backslash, so Windows absorbs the following
-digest/parent arguments. Download verification happens earlier and is unaffected.
+The owner explicitly requested isolated local installer/update acceptance for
+this release; this does not lift the repository's general native-execution or
+antivirus restrictions. Record actual build/runtime checks in Validation.md.
+GitHub Actions remains manually disabled. No workflow is dispatched for releases.
 
-Install the corrective Windows setup manually once at the existing installed
-location after closing Reader. For a portable copy, replace the program files
-with the complete corrected ZIP in the existing folder, preserving `data/` and
-custom plugins. The old launcher cannot repair itself from a newly downloaded
-package because it still constructs the failing helper command. No user data
-is replaced when the helper refuses its arguments.
+## Français
 
-## Update lifecycle
+La **0.1.11** utilise CyInstaller **0.1.0**, révision `410d520`, et conserve
+`mrmybal.cycodereader`. Le mode explicite **GitHub** utilise dépôt public, HTTPS et
+SHA-256, sans clé ni signature Ed25519/Authenticode. Les outils téléchargés sont
+vérifiés avant exécution ; aucun jeton n’est livré. Les installations ayant déjà
+adopté Ed25519/une autorité racine refusent une mise à jour ordinaire vers GitHub.
 
-The Updates panel shows the version/edition, manual checks and optional startup
-checks (on initially for new installations; existing preferences are retained). Background workers keep network operations off the UI
-thread. Only unauthenticated public `/releases/latest` and stable numeric `vX.Y.Z`
-versions are accepted. Same/older versions, drafts/prereleases and assets for the
-wrong edition are refused. A private repository or absent release produces an
-unavailable-public-release message, without authentication fallback.
+Windows propose les setups hors ligne/web ; Linux x64 Ubuntu 24.04 propose `.run`
+et `.deb`, sans dépôt APT éditeur. Les deux systèmes ont un ZIP portable complet.
+Déplacez ensemble programme, `_cyinstall/`, `portable.flag` et `data/`. Chaque copie
+utilise son moteur local et préserve tout `data/`. Le ZIP `-portable-payload` sert
+au moteur ; le ZIP `-portable` sert à l’utilisateur. Publiez les deux avec les
+payloads installés, moteurs, manifeste, `update.json` et `SHA256SUMS.txt` communs.
 
-WinHTTP validates HTTPS certificates, permits only explicit GitHub/CDN redirect
-hosts, disables authentication/cookies, bounds sizes/timeouts and supports
-cancellation. The asset's exact size and GitHub `sha256:` digest are mandatory.
-The helper hashes the package again immediately before applying it.
-The Windows handoff now uses the same backslash-aware argument quoting as native
-process execution; paths with spaces, Unicode and trailing separators stay intact. Release
-`SHA256SUMS.txt` also supports manual verification.
-
-**Close and install update** follows Reader's existing unsaved-document prompts.
-Cancelling a close cancels the handoff. No automatic save or process kill occurs.
-After Reader shuts down, its staged helper waits for the parent and up to two
-minutes for other instances, then holds an exclusive data-directory lock. New
-instances cannot use that copy during the update. Success restarts Reader.
-
-Installed updates run the verified per-user installer interactively at the
-existing path. Portable updates check archive structure, CRCs, paths, reserved
-Windows names, case collisions, the complete manifest and filesystem links/
-reparse points before replacement. A same-volume transaction backs up old managed
-files, replaces them and removes obsolete managed files. `data/` and separately
-added plugins remain. Filesystem failure restores the previous files; if rollback
-itself fails, the surviving backup location is reported for manual recovery.
-
-Downloads/helpers remain in the edition's `data/updates/<unique-id>` cache, with
-`update-error.txt` after helper failure. They can be removed when Reader and its
-helper are closed. Offline checks cover parsing, integrity, malicious archives,
-locks, actual filesystem rollback, managed files and preferences. They do not
-establish online, desktop or clean-machine acceptance.
+La migration initiale nécessite une sauvegarde hors des dossiers programmes et un
+setup dans **un autre dossier vide**. Les réglages Windows restent dans
+`%LOCALAPPDATA%/CyCodeReader`; les données Linux utilisent `$XDG_DATA_HOME` ou
+`~/.local/share/CyCodeReader`. Ne fusionnez pas les tâches de plusieurs profils.
+L’application conserve l’enregistrement et l’annulation avant fermeture ; le
+moteur assure relance, confirmation et retour arrière. La restauration complète
+des onglets/Annuler n’est pas fournie : enregistrez puis rouvrez vos fichiers.
+Les essais natifs sont limités à cette release autorisée. Actions reste en pause.

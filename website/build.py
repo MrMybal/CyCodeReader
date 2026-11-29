@@ -77,7 +77,7 @@ def build(output, regenerate=True):
     published = settings.get('publishedVersion', settings['version'])
     assert re.fullmatch(r'\d+\.\d+\.\d+', published), 'Invalid published version'
     assert settings['releases'].endswith('/tag/v' + published), 'Published release mismatch'
-    for edition in ('portable', 'setup'):
+    for edition in ('portable', 'setup', 'linuxSetup', 'linuxDeb', 'linuxPortable'):
         assert '/download/v' + published + '/CyCodeReader-' + published + '-' in settings[edition], 'Published download mismatch'
     source_assets = {name:(ROOT / path).resolve() for name,path in settings['assets'].items()}
     source_assets.update({'style.css': HERE / 'style.css', 'site.js': HERE / 'site.js'})
@@ -99,7 +99,7 @@ def build(output, regenerate=True):
         for name, value in assets.items(): source = source.replace('{{asset:' + name + '}}', value)
         source = source.replace('{{description}}', html.escape(content['description']['en'], quote=True))
         source = source.replace('{{title}}', html.escape(content['title']['en'], quote=True))
-        for key in ('repository','releases','portable','setup'): source = source.replace('{{' + key + '}}', html.escape(settings[key], quote=True))
+        for key in ('repository','releases','portable','setup','linuxSetup','linuxDeb','linuxPortable'): source = source.replace('{{' + key + '}}', html.escape(settings[key], quote=True))
         source = re.sub(r'\{\{doc:([a-z0-9-]+)\}\}', lambda match:doc_base + '#/en/' + match[1], source)
         # Render a usable English page before JS, including its metadata and links.
         source = re.sub(r'(<([a-z0-9]+)\b[^>]*data-i18n="([^"]+)"[^>]*>).*?(</\2>)',
@@ -114,7 +114,7 @@ def build(output, regenerate=True):
             source = re.sub(r'<[^>]+data-i18n-' + field + r'="([^"]+)"[^>]*>', attribute, source)
         source = source.replace('{{content}}' , json.dumps(content, ensure_ascii=False).replace('</', '<\\/'))
         source = source.replace('{{config}}', json.dumps({'documentation':doc_base, 'assets':assets}, ensure_ascii=False).replace('</', '<\\/'))
-        assert not re.search(r'\{\{(?:asset:|doc:|content|config|description|title|repository|releases|portable|setup)', source), 'Unresolved template token'
+        assert not re.search(r'\{\{(?:asset:|doc:|content|config|description|title|repository|releases|portable|setup|linuxSetup|linuxDeb|linuxPortable)', source), 'Unresolved template token'
         (stage / 'index.html').write_text(source, 'utf-8')
         # Stable public entry point; the actual, unchanged reader keeps its
         # content-versioned resource URLs and the requested language/section.

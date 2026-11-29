@@ -2,10 +2,13 @@
 id: encoding
 title: Encoding and line endings
 description: Convert a document deliberately before saving it.
-section: Using Reader
-order: 40
+section: Work with files
+order: 50
 parent: editing
-revision: 3
+revision: 4
+kind: guide
+previous: editing#encoding
+next: languages#syntax
 ---
 
 ## Convert {#convert}

@@ -2,9 +2,12 @@
 id: api-search
 title: Recherche dans les documents
 description: Opérations publiques pour Recherche dans les documents.
-section: API et extensions
+section: Référence API
 parent: api-links
-order: 101
+previous: api-links#contract
+next:
+kind: api
+order: 511
 sourceRevision: 2
 ---
 

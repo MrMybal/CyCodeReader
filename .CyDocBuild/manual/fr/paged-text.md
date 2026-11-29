@@ -2,16 +2,18 @@
 id: paged-text
 title: Grands fichiers UTF-8
 description: Modifiez de grands fichiers avec le stockage natif et des pages asynchrones.
-section: Utiliser Reader
-order: 35
+section: Travailler sur les fichiers
+order: 100
 parent: editing
-sourceRevision: 4
+sourceRevision: 5
+kind: guide
+previous: editing#encoding
+next: troubleshooting#large-files
 ---
 
 ## Ouvrir et naviguer {#paged}
 
-La version 0.1.7 ouvre les fichiers de plus de 4 Mio en mode
-**Texte paginé UTF-8**. Les installateurs publics 0.1.6 précèdent cette fonctionnalité.
+Les fichiers de plus de 4 Mio s’ouvrent en mode **Texte paginé UTF-8**.
 L’import et l’indexation s’effectuent en arrière-plan ; l’onglet annonce l’opération
 ou son erreur. UTF-8 invalide, binaire, UTF-16 et Windows-1252 explicite sont refusés
 sans conversion de la source. Les petits fichiers et brouillons gardent l’éditeur
@@ -63,9 +65,8 @@ et transformations de plugins exigent un document ordinaire et y sont conservés
 Les onglets paginés sont des documents natifs locaux ; la session SDK/MCP autonome
 n’expose actuellement que les documents ordinaires. La récupération durable après
 incident est absente. Éditions non enregistrées et saisies annulées sont volatiles :
-enregistrez votre travail utile. Les contrats communs manquants de session/récupération
-Core et de coloration CyUI en streaming sont décrits dans le guide développeur des
-sources. Voir les [limites générales](doc:limits#limits).
+enregistrez votre travail utile. Voir les [limites générales](doc:limits#limits) et les
+[vérifications des gros fichiers](doc:troubleshooting#large-files).
 
 
 Zig/ZON utilisent le même contexte lexical complet en cache et des plages UTF-8

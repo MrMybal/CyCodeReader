@@ -13,7 +13,7 @@ for (const locale of ['en', 'fr']) {
   for (const page of pages) {
     const symbol = input.symbols.find(item => item.name === page.symbol);
     const filename = `${page.id}.md`; expected.add(filename);
-    const meta = [`id: ${page.id}`, `title: ${page.title}`, `description: ${symbol.summary}`, `section: ${locale === 'fr' ? 'API et extensions' : 'API and extensions'}`, `parent: api-${symbol.group}`, 'order: 100', 'kind: api', `${locale === 'fr' ? 'sourceRevision' : 'revision'}: ${symbol.revision}`];
+    const meta = [`id: ${page.id}`, `title: ${page.title}`, `description: ${symbol.summary}`, `section: ${locale === 'fr' ? 'Référence API' : 'API reference'}`, `parent: api-${symbol.group}`, 'order: 600', `previous: api-${symbol.group}#operations`, 'next:', 'kind: api', `${locale === 'fr' ? 'sourceRevision' : 'revision'}: ${symbol.revision}`];
     await writeFile(join(destination, filename), `---\n${meta.join('\n')}\n---\n\n${page.markdown}\n${symbol.schemas}\n`, 'utf8');
   }
   for (const name of await readdir(destination)) {

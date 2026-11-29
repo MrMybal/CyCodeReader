@@ -2,9 +2,12 @@
 id: api-ui
 title: Interface
 description: Public operations for Interface.
-section: API and extensions
+section: API reference
 parent: api-links
-order: 107
+previous: api-links#contract
+next:
+kind: api
+order: 517
 revision: 2
 ---
 

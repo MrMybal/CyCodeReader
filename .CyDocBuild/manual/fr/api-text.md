@@ -2,9 +2,12 @@
 id: api-text
 title: Transformations de texte
 description: Opérations publiques pour Transformations de texte.
-section: API et extensions
+section: Référence API
 parent: api-links
-order: 102
+previous: api-links#contract
+next:
+kind: api
+order: 512
 sourceRevision: 2
 ---
 

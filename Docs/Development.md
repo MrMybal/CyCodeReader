@@ -44,24 +44,16 @@ budgets and indispensable Core/CyUI contract gaps. This integration ships in
 it does not launch a GUI, helper or test. The IDE must explicitly adopt the same
 Core/editor/CyUI revisions; its older locks are not changed by a Reader build.
 
-## Building 0.1.7 packages locally
+<a id="building-017-packages-locally"></a>
 
-The source version is 0.1.7 beta. For the locally prepared public-update-enabled
-Windows packages, use production builds only:
+## Building release packages locally
 
-```sh
-python scripts/build.py --build-dir runtime/build-0.1.7-vs --public-updates
-python scripts/package_windows.py --build runtime/build-0.1.7-vs --output dist/0.1.7 --require-public-updates
-python website/build.py --output runtime/showcase-0.1.7 --skip-docs-build
-python website/verify.py runtime/showcase-0.1.7
-```
-
-These commands compile/package without launching Reader or installing it.
-BUILD_TESTING remains OFF. Native execution is still suspended by the existing
-antivirus restriction. Keep Actions disabled; publication, push and release are
-separate from local preparation. README/showcase source links target the 0.1.7
-release. Deploying the showcase is a separate action; do not enable its workflow
-without explicit authorization.
+The source version is 0.1.11 beta. Use production builds with public updates ON
+and tests OFF. [Distribution](Distribution.md) describes verified official
+CyInstaller tools, Windows/Linux packagers and explicit GitHub trust without keys.
+The owner separately authorized isolated installer/update acceptance for this
+release; general native/antivirus restrictions remain in force. GitHub Actions
+stays manually disabled. Website sources can be built locally without deploying.
 
 ## Build
 
@@ -82,7 +74,7 @@ no developer checkout is reset or updated. For a fresh configuration use
 
 ### Shared syntax catalogue
 
-The locked CyUI commit provides 102 syntax modes, including Verse and HLSL/GLSL, file
+The locked CyUI commit provides 104 syntax modes, including Verse and HLSL/GLSL, file
 associations, whole-line Error/Warning colors for `.log` files and syntax engines
 contributed by plugins. Reader's Language menu consumes this common registry.
 Its richer Unreal/C# adapters and incremental Tree-sitter parsers are preserved.
@@ -113,17 +105,8 @@ locales/ui.json is deployed beside the build executable. To make a portable fold
 cmake --install runtime/build-vs --config Release --prefix dist
 ```
 
-To create both Windows release artifacts with an Inno Setup compiler:
-
-```sh
-python scripts/package_windows.py --iscc "C:/path/to/Inno Setup/ISCC.exe"
-```
-
-The raw CMake install is a staging folder; `package_windows.py` creates the edition
-markers, runtime files and portable manifest. For a public release build,
-`scripts/build.py --public-updates` enables public update checks in release builds.
-The release workflow does this automatically for public tagged builds. Full online
-update acceptance remains separate; see [the release guide](Distribution.md).
+Use the verified tools and packaging commands in [Distribution](Distribution.md).
+No key generation or detached signature is part of this distribution.
 
 Normal builds keep `BUILD_TESTING=OFF` and do not execute native tests.
 Native tests are deferred while the protection issue is unresolved. After that
