@@ -9,7 +9,7 @@
 - Update the bilingual offline manual to CyDoc 0.2.0 with guided tutorials, navigation and troubleshooting.
 - Delegate managed updates, startup confirmation and recovery to CyInstaller.
 - Keep installed Reader preferences and native assistant data at their existing locations.
-- Migrate older editions through a trusted offline setup in a separate empty directory.
+- Correct the 0.1.11 packaging without rebuilding application binaries: use CyCodeReader as the default folder/shortcut name, keep custom destinations, and document occupied-folder migration and controlled relocation.
 
 ### Modifications
 - Fournir les installateurs Windows x64 hors ligne/web et Linux x64 .run/.deb, ainsi que les portables autonomes pour les deux systèmes.
@@ -17,4 +17,4 @@
 - Actualiser le manuel bilingue avec CyDoc 0.2.0, des tutoriels guidés, une navigation revue et le dépannage.
 - Confier les mises à jour gérées, la confirmation du démarrage et la récupération à CyInstaller.
 - Conserver les réglages Reader installés et les données de l’assistant natif à leurs emplacements existants.
-- Migrer les anciennes éditions par un setup hors ligne de confiance dans un autre dossier vide.
+- Corriger le paquetage 0.1.11 sans recompiler les binaires : dossier et raccourcis CyCodeReader, destinations personnalisées conservées, migration des dossiers occupés et déplacement contrôlé documentés.

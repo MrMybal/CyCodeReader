@@ -20,10 +20,10 @@ Full document/Undo session restoration is not implemented; save drafts before
 updating and reopen files as necessary.
 
 Windows user installation defaults to
-`%LOCALAPPDATA%/Programs/CyCodeReader-CyInstaller`, leaving preferences at
+`%LOCALAPPDATA%/Programs/CyCodeReader`, leaving preferences at
 `%LOCALAPPDATA%/CyCodeReader/reader` and native assistant data in the adjacent
 `automation` directory. The first setup refuses a nonempty destination. Linux
-user installation defaults to `~/.local/opt/CyCodeReader-CyInstaller`; installed
+user installation defaults to `~/.local/opt/CyCodeReader`; installed
 data uses `$XDG_DATA_HOME/CyCodeReader` or `~/.local/share/CyCodeReader`. Debian
 installation uses the engine's system package layout. Do not run the editor as root.
 
@@ -87,14 +87,41 @@ manually into a different installation; never edit installed policy to bypass it
 
 ## First migration and recovery
 
-Close Reader and all console/MCP writers. Back up installed data or the complete
-portable `data/` outside both program directories. Install the trusted current
-offline setup into a **separate empty folder**. Verify the application and data
-before separately removing the legacy program; preserve shared configuration.
+The corrected 0.1.11 packages retain the verified application binaries and version.
+Only manifest, generated distribution metadata and bundled documentation change.
+The guide used is CyInstaller main `d0d6ae2`; the engine remains pinned at `410d520`.
+
+The manifest keeps `app.name: CyCodeReader`, omits `install.default_dir` to use
+`{programs}/{app.name}`, and explicitly enables `install.allow_custom_dir: true`.
+Windows remains a user installation under `%LOCALAPPDATA%/Programs`; Linux `.run`
+keeps `~/.local/opt` as its parent. A custom writable destination is supported,
+subject to permissions. Shortcuts and Windows uninstall DisplayName use the real
+product name. The native Debian package retains its fixed system package layout.
+
+Before replacing a legacy edition, stop Reader and every console/MCP writer and
+back up configuration/data outside both program roots. A fresh setup rejects a
+nonempty canonical destination before legacy actions. Use the registered, verified
+legacy uninstaller first, preserving shared profiles, then confirm the destination
+is available without deleting unidentified user files. The historical Inno setup
+used the same Windows canonical folder; its uninstaller arguments must not be
+invented. Keep its trusted installer and the independent backup for recovery.
+Then run the corrected offline setup and verify Reader and the preserved profile.
+
+An existing managed `CyCodeReader-CyInstaller` folder is not moved by the corrected
+default. Future managed updates target its recorded root. This same-version
+packaging replacement is not a new application update. For a canonical location,
+stop all writers, back up actual data, record update settings/scope/trust, run that
+installation's `_cyinstall/cyinstall[.exe] --yes uninstall` without purge/reset,
+then install the corrected offline setup in the available canonical folder using
+the same scope and policy. Check preserved data and reapply recorded update
+preferences via supported `config` commands where needed. Do not rename installed
+folders or edit receipts/registry paths. Signed policies cannot be bypassed by
+this procedure. Portable copies retain their whole-folder move behavior and data.
+
 Restore portable profiles only into absent corresponding destination folders;
-never merge job stores or overwrite an active profile automatically. Projects
-stay at their original locations. The old `Invalid update arguments` failure
-can be bypassed by this direct manual migration.
+never merge job stores or overwrite active profiles automatically. Documents
+remain at their original locations. The old `Invalid update arguments` failure
+is handled through this verified manual migration, not the legacy updater.
 
 The owner explicitly requested isolated local installer/update acceptance for
 this release; this does not lift the repository's general native-execution or
@@ -116,11 +143,37 @@ utilise son moteur local et préserve tout `data/`. Le ZIP `-portable-payload` s
 au moteur ; le ZIP `-portable` sert à l’utilisateur. Publiez les deux avec les
 payloads installés, moteurs, manifeste, `update.json` et `SHA256SUMS.txt` communs.
 
-La migration initiale nécessite une sauvegarde hors des dossiers programmes et un
-setup dans **un autre dossier vide**. Les réglages Windows restent dans
-`%LOCALAPPDATA%/CyCodeReader`; les données Linux utilisent `$XDG_DATA_HOME` ou
-`~/.local/share/CyCodeReader`. Ne fusionnez pas les tâches de plusieurs profils.
-L’application conserve l’enregistrement et l’annulation avant fermeture ; le
-moteur assure relance, confirmation et retour arrière. La restauration complète
-des onglets/Annuler n’est pas fournie : enregistrez puis rouvrez vos fichiers.
-Les essais natifs sont limités à cette release autorisée. Actions reste en pause.
+Les paquets corrigés gardent les binaires validés et la version **0.1.11**. Le
+manifeste garde `app.name: CyCodeReader`, laisse le défaut moteur
+`{programs}/{app.name}` et active `install.allow_custom_dir: true`. Le parent
+Windows reste `%LOCALAPPDATA%/Programs`, celui du `.run` Linux `~/.local/opt`.
+**Parcourir** permet une autre destination accessible ; Program Files n’est pas
+imposé. Les raccourcis et le nom de désinstallation sont **CyCodeReader**. Le
+`.deb` conserve son organisation de paquet système. Guide lu sur main `d0d6ae2`,
+moteur toujours verrouillé à `410d520`.
+
+Si le dossier normal est occupé par une ancienne édition : fermez tous les
+écrivains, sauvegardez les données hors du programme, utilisez son désinstalleur
+vérifié en préservant le profil, puis confirmez que la destination est disponible.
+Le setup refuse un dossier occupé avant les actions anciennes ; aucun suffixe
+n’est ajouté pour contourner ce contrôle. Gardez l’ancien installateur vérifié
+et la sauvegarde jusqu’à validation.
+
+Une installation déjà dans `CyCodeReader-CyInstaller` reste à sa place. Les mises
+à jour suivantes utilisent sa racine enregistrée ; une correction de paquetage
+à version identique n’est pas une nouvelle mise à jour applicative. Pour revenir
+au dossier normal : sauvegarde indépendante, relevé des réglages/périmètre/
+confiance, moteur local `_cyinstall/cyinstall[.exe] --yes uninstall` sans purge ni
+réinitialisation, puis setup corrigé dans la destination disponible avec les mêmes
+périmètre et politique. Vérifiez les données conservées et rétablissez au besoin
+les réglages par les commandes `config` prises en charge. Ne renommez pas le
+programme dans l’Explorateur et ne réécrivez pas les reçus ou le registre. Les
+politiques signées restent protégées. Les portables gardent leur mécanisme de
+déplacement du dossier complet.
+
+Les réglages Windows restent dans `%LOCALAPPDATA%/CyCodeReader` ; les données
+Linux utilisent `$XDG_DATA_HOME` ou `~/.local/share/CyCodeReader`. Ne fusionnez pas
+les tâches de plusieurs profils. L’application conserve enregistrement/annulation
+avant fermeture ; le moteur assure relance, confirmation et retour arrière. La
+restauration complète des onglets/Annuler n’est pas fournie. Les essais natifs
+restent limités au paquetage explicitement demandé. Actions reste en pause.

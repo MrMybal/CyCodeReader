@@ -1,5 +1,41 @@
 # Validation
 
+## 0.1.11 installation-folder packaging correction — 2026-11-29
+
+CyInstaller main integration instructions at `d0d6ae2` correct the earlier
+migration example. The manifest now uses the real CyCodeReader name for shortcuts
+and inherits `{programs}/{app.name}`, preserving the user-install parent and
+`allow_custom_dir: true`. App ID, source, scope, signing mode and user-data paths
+are unchanged. The existing official engine pin remains `410d520`.
+
+The application is not recompiled: all 20 Windows application EXE/DLL hashes and
+all four Linux ELF hashes in the generated payloads match the previously validated
+0.1.11 release. Only packaging metadata and bundled documentation change. CMake
+installation/staging and CyInstaller release tools reuse the existing builds.
+The five source/data packaging checks pass. The complete EN/FR manual retains its
+page IDs/anchors and adds installation-location/existing-install guidance: 124
+localised pages and 936 routes; DOM and local showcase checks pass.
+
+Isolated Windows and Linux .run acceptance covers default and custom Unicode
+paths, actual normal Reader startup/closure, managed update/relaunch and startup
+confirmation, uninstall retaining preferences/data, and rejection of an occupied
+canonical directory without inventing a suffix. The old suffixed installation
+keeps its recorded root through an update; controlled uninstall/reinstall moves
+to the canonical location while preserving its profile, scope and trust. Windows
+shortcut paths and uninstall DisplayName use CyCodeReader. Moved portable archives
+verify/update while preserving data. Private 0.1.12 transaction fixtures contain
+unchanged 0.1.11 application code and are never published.
+
+Linux acceptance uses Xvfb/Mesa and private PID/mount namespaces with temporary
+filesystems; package production stays on the native Linux filesystem to preserve
+Unix modes. The real .deb is installed and reinstalled at the same application
+version with APT inside a private COW root; native registration/verification,
+normal-user Reader startup/closure and data-preserving removal pass. Its system
+package root is unchanged; custom folder choice belongs to the .run installer.
+No host package state, existing user installation or receipt is rewritten. The
+owner explicitly requested this packaging acceptance; the general antivirus
+restrictions remain. No workflow is dispatched or enabled.
+
 ## CyInstaller 0.1.11 release — 2026-11-29
 
 The release uses official CyInstaller 0.1.0 source `410d520` and separately

@@ -5,7 +5,7 @@ description: Choisissez une édition, migrez prudemment et utilisez les mises à
 section: Aide et référence
 order: 320
 parent: troubleshooting
-sourceRevision: 10
+sourceRevision: 11
 kind: guide
 previous: troubleshooting#connections
 next:
@@ -17,7 +17,11 @@ La **0.1.11** fournit les installateurs Windows 10/11 x64 et les paquets Linux x
 
 Extrayez tout le ZIP portable dans un dossier accessible en écriture et conservez `portable.flag` ; les réglages restent dans `data/reader` et les données de l’assistant natif dans `data/automation`. Gardez `_cyinstall/` et tout `data/` avec le programme lors d’un déplacement. Chaque portable utilise son propre moteur et se met à jour sur place après déplacement. Téléchargez le **`-portable.zip`** utilisateur ; le **`-portable-payload.zip`** publié sert à l’updater. Gardez une sauvegarde indépendante des données. Ne mélangez pas les dossiers portables et installés.
 
-L’édition installée existante utilise `%LOCALAPPDATA%/Programs/CyCodeReader`. L’édition CyInstaller utilise par défaut un dossier distinct et stable `%LOCALAPPDATA%/Programs/CyCodeReader-CyInstaller`. Toutes deux conservent les réglages installés dans `%LOCALAPPDATA%/CyCodeReader/reader` et les profils/tâches de l’assistant natif dans `%LOCALAPPDATA%/CyCodeReader/automation`. Sous Linux, l’installation utilisateur utilise par défaut `~/.local/opt/CyCodeReader-CyInstaller` et les données sont dans `$XDG_DATA_HOME/CyCodeReader` (ou `~/.local/share/CyCodeReader`). Les documents gardent leurs emplacements. Les paquets Windows incluent le compagnon console natif, le chat, les DLL et l’aide hors ligne ; Python n’est pas nécessaire. Configurez un fournisseur pour le chat.
+## Choisir un dossier d’installation {#install-location}
+
+Le dossier proposé s’appelle **CyCodeReader** : `%LOCALAPPDATA%/Programs/CyCodeReader` sous Windows et `~/.local/opt/CyCodeReader` pour une installation Linux utilisateur `.run`. Le dossier parent habituel est conservé. **Parcourir** permet de choisir une autre destination, sous réserve des droits d’écriture ; Program Files n’est pas imposé. Les raccourcis et l’entrée de désinstallation portent le nom **CyCodeReader**.
+
+Les réglages Windows installés restent dans `%LOCALAPPDATA%/CyCodeReader/reader` et les profils/tâches de l’assistant natif dans le dossier voisin `automation`. Les données Linux restent dans `$XDG_DATA_HOME/CyCodeReader` ou `~/.local/share/CyCodeReader`. Le `.deb` conserve son organisation de paquet système et les données XDG par utilisateur ; choisissez `.run` pour sélectionner un dossier d’installation. Les documents gardent leurs emplacements. Les paquets contiennent le compagnon console natif, le chat et l’aide hors ligne, sans Python requis. Configurez un fournisseur pour le chat.
 
 **Première installation Linux.** Téléchargez le paquet choisi et `SHA256SUMS.txt`
 depuis la même release. Dans le dossier des téléchargements, vérifiez les fichiers :
@@ -45,11 +49,17 @@ d’exécution, puis lancez `./CyCodeReader` depuis le dossier extrait.
 
 ## Passer à l’édition CyInstaller {#migrate}
 
-Avant la première migration, fermez Reader, ses clients console/MCP et les anciennes fenêtres de mise à jour. Sauvegardez `%LOCALAPPDATA%/CyCodeReader` hors des deux dossiers d’installation et vérifiez que cette sauvegarde peut être restaurée. Pour une copie portable, sauvegardez aussi tout le dossier `data` et les plugins personnalisés.
+Fermez Reader, les clients console/MCP et les anciennes fenêtres de mise à jour. Sauvegardez les réglages/données installés hors du dossier du programme et vérifiez leur restauration. Pour un portable, gardez une sauvegarde indépendante de tout `data` et des extensions personnalisées.
 
-Téléchargez le **setup hors ligne** depuis la release GitHub officielle, comparez son SHA-256 à `SHA256SUMS.txt` et choisissez la nouvelle destination vide. La première installation refuse un dossier occupé ; ne choisissez pas l’ancienne installation. Les réglages installés restent en place. Le nouveau raccourci s’appelle **CyCodeReader (CyInstaller)**. Gardez l’ancienne installation et la sauvegarde jusqu’au bon fonctionnement de la nouvelle édition, puis retirez séparément l’ancien programme. Ne supprimez pas les réglages/données partagés.
+Une première installation refuse une destination occupée **avant** les actions de migration. Si le dossier normal CyCodeReader contient une ancienne édition, utilisez d’abord son désinstalleur vérifié en conservant les données partagées, puis confirmez que la destination est disponible. Ne supprimez pas des fichiers utilisateur non identifiés et n’inventez pas de suffixe pour contourner ce contrôle. L’ancien désinstalleur Windows Inno appartient à son installation enregistrée ; n’inventez pas d’arguments silencieux. Gardez l’ancien installateur vérifié et la sauvegarde pour la récupération.
 
-Pour les réglages portables, avec tous les processus d’écriture arrêtés, restaurez les dossiers sauvegardés `reader` et `automation` vers leurs emplacements installés uniquement si ces dossiers cibles sont absents. Si les destinations contiennent déjà un profil, gardez les deux sauvegardes et choisissez explicitement celui à restaurer. Ne fusionnez pas les tâches ni n’écrasez automatiquement les réglages actifs. Les documents/projets n’appartiennent pas au paquet applicatif.
+Téléchargez le **setup hors ligne** officiel et comparez son SHA-256 à `SHA256SUMS.txt`. Installez dans le dossier normal disponible, ou dans un autre emplacement choisi explicitement. Vérifiez Reader, les réglages et les documents avant de supprimer la sauvegarde indépendante. Ne restaurez des dossiers de profil absents qu’après l’arrêt de tous les écrivains ; n’écrasez pas un profil existant et ne fusionnez pas automatiquement les magasins de tâches.
+
+## Déjà installé dans un dossier avec suffixe {#existing-installs}
+
+Les premiers paquets 0.1.11 proposaient `CyCodeReader-CyInstaller`. Corriger le défaut ne **déplace pas** ces installations. Elles peuvent rester à cet emplacement ; les mises à jour gérées suivantes utilisent la racine enregistrée, pas le nouveau défaut. Une correction de paquetage à version identique n’est pas une nouvelle mise à jour applicative. Ne renommez pas le dossier dans l’Explorateur et ne modifiez pas les reçus/chemins du registre. Les portables conservent leur mécanisme distinct de déplacement du dossier complet.
+
+Pour revenir au dossier normal : fermez tous les écrivains, sauvegardez les réglages/données réels hors des deux dossiers programmes, notez les préférences de mise à jour, le périmètre et la politique de confiance, puis lancez le moteur de **cette copie** : `_cyinstall/cyinstall.exe --yes uninstall` sous Windows ou `_cyinstall/cyinstall --yes uninstall` sous Linux. Ne purgez pas les données et ne réinitialisez pas le profil. Confirmez que la destination normale est disponible, installez le paquet hors ligne corrigé avec le même périmètre et la même confiance, puis vérifiez le profil conservé. Rétablissez au besoin les préférences relevées par les commandes de configuration prises en charge par CyInstaller. Gardez la sauvegarde jusqu’à validation. Une installation Ed25519/autorité racine doit conserver sa politique signée ; cette procédure n’autorise pas un retour au mode GitHub.
 
 ## Mises à jour gérées {#cyinstaller}
 
@@ -65,6 +75,6 @@ Après une mise à jour réussie, Reader confirme la fin de son initialisation e
 
 ## Récupérer depuis un ancien lanceur {#recovery}
 
-Si Reader 0.1.4 ou 0.1.5 affiche **Invalid update arguments**, son assistant s’est arrêté avant l’installation. Sauvegardez les données, fermez cette copie et migrez directement avec le setup hors ligne actuel dans un autre dossier vide. Ne dépendez plus de cet ancien updater. Les éditions publiques jusqu’à la 0.1.10 n’établissaient aucune politique CyInstaller. Si une installation personnalisée utilise déjà Ed25519 ou une autorité racine, une mise à jour ordinaire refuse le retour au mode GitHub : conservez sa politique ou effectuez une installation manuelle séparée et restaurez explicitement les données sauvegardées.
+Si Reader 0.1.4 ou 0.1.5 affiche **Invalid update arguments**, son assistant s’est arrêté avant l’installation. Sauvegardez les données, fermez cette copie et suivez la procédure ci-dessus pour les dossiers occupés avec le setup hors ligne actuel. Ne dépendez plus de cet ancien updater. Les éditions publiques jusqu’à la 0.1.10 n’établissaient aucune politique CyInstaller. Si une installation personnalisée utilise déjà Ed25519 ou une autorité racine, une mise à jour ordinaire refuse le retour au mode GitHub : conservez sa politique ou effectuez une installation manuelle séparée et restaurez explicitement les données sauvegardées.
 
 Les configurations MCP sans choix explicite utilisent Free ; les profils choisis sont conservés. Pour un jeton et des permissions lecture/édition contrôlées, choisissez Protégé puis redémarrez Reader. Voir les [profils d’accès](doc:mcp#access-profiles). La coloration Zig/ZON et les choix de syntaxe mémorisés restent disponibles ; voir les [modes](doc:syntax-plugins#zig-and-zon). La coloration ne fournit ni ZLS, ni compilation, ni débogage, ni services sémantiques.

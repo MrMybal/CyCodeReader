@@ -5,7 +5,7 @@ description: Choose an edition, migrate safely and use managed updates.
 section: Help and reference
 order: 320
 parent: troubleshooting
-revision: 10
+revision: 11
 kind: guide
 previous: troubleshooting#connections
 next:
@@ -17,7 +17,11 @@ Version **0.1.11** provides Windows 10/11 x64 installers and Linux x64 packages 
 
 Extract the complete portable ZIP into a writable folder and keep `portable.flag`; settings remain in `data/reader` and native assistant data in `data/automation`. Keep `_cyinstall/` and the complete `data/` with the program when moving it. Each portable uses its own engine and updates in place, even after relocation. Download the user **`-portable.zip`**; the published **`-portable-payload.zip`** is for the updater. Keep an independent data backup. Do not mix portable and installed directories.
 
-The existing installed edition uses `%LOCALAPPDATA%/Programs/CyCodeReader`. The CyInstaller edition uses a separate, stable `%LOCALAPPDATA%/Programs/CyCodeReader-CyInstaller` directory by default. Both keep installed settings in `%LOCALAPPDATA%/CyCodeReader/reader` and native assistant profiles/jobs in `%LOCALAPPDATA%/CyCodeReader/automation`. Linux user installations use `~/.local/opt/CyCodeReader-CyInstaller` by default and keep data under `$XDG_DATA_HOME/CyCodeReader` (or `~/.local/share/CyCodeReader`). Documents stay at their own locations. Windows packages include the native CLI, chat, runtime DLLs and offline help; Python is not needed. Configure a provider for chat.
+## Choose an installation folder {#install-location}
+
+The proposed folder is **CyCodeReader**: `%LOCALAPPDATA%/Programs/CyCodeReader` on Windows and `~/.local/opt/CyCodeReader` for a Linux user `.run` installation. The installer keeps the existing parent-folder convention and lets you choose another destination with **Browse**, subject to write permissions; Program Files is not required. Shortcuts and the uninstall entry use **CyCodeReader**.
+
+Installed Windows settings remain in `%LOCALAPPDATA%/CyCodeReader/reader` and native assistant profiles/jobs in the adjacent `automation` directory. Linux user data remains under `$XDG_DATA_HOME/CyCodeReader` or `~/.local/share/CyCodeReader`. The `.deb` keeps its system package layout and per-user XDG data; use `.run` when you need to choose an installation folder. Documents stay at their own locations. The packages contain the native CLI, chat and offline help; Python is not needed. Configure a provider for chat.
 
 **Linux first installation.** Download the selected package and `SHA256SUMS.txt`
 from the same release. In the download directory, check the downloaded files:
@@ -45,11 +49,17 @@ permissions, then run `./CyCodeReader` from its extracted directory.
 
 ## Move to the CyInstaller edition {#migrate}
 
-Before the first migration, close Reader, its console/MCP clients and old update dialogs. Back up `%LOCALAPPDATA%/CyCodeReader` outside both installation directories and check that the backup can be restored. For a portable copy, also back up the complete `data` folder and custom plugins.
+Close Reader, console/MCP clients and old update dialogs. Back up installed configuration/data outside the program folder and verify that it can be restored. For a portable copy, keep an independent backup of its complete `data` and custom plugins.
 
-Download the **offline setup** from the official GitHub release, compare its SHA-256 with `SHA256SUMS.txt` and choose the new, empty destination. The first setup refuses an occupied directory; do not point it at the old installation. Existing installed settings stay in place. The new shortcut is named **CyCodeReader (CyInstaller)**. Keep the old installation and backup until the new edition works, then remove the old program separately. Do not delete the shared configuration/data.
+A fresh installation refuses an occupied destination **before** legacy migration actions. If the normal CyCodeReader folder contains a legacy edition, use that edition’s verified uninstaller first, preserving shared data, then confirm the folder is available. Do not delete unidentified user files or invent a suffixed folder to bypass this check. The historical Windows Inno uninstaller belongs to its registered legacy installation; do not guess silent arguments. Keep the verified previous installer and backup for recovery.
 
-For portable settings, with every writer stopped, restore the backed-up `reader` and `automation` folders to the corresponding installed locations only if those target folders are absent. If targets already contain a profile, keep both backups and choose explicitly which profile to restore. Do not merge job stores or overwrite live settings automatically. User documents/projects do not belong in the application payload.
+Download the **offline setup** from the official release and compare its SHA-256 with `SHA256SUMS.txt`. Install into the available canonical folder, or another location you explicitly choose. Verify Reader, configuration and documents before discarding the independent backup. Restore missing profile folders only after every writer has stopped; do not overwrite an existing profile or merge job stores automatically.
+
+## Already installed in a suffixed folder {#existing-installs}
+
+The first 0.1.11 packages proposed `CyCodeReader-CyInstaller`. Correcting the default does **not** move these installations. They can remain there; later managed updates use the recorded installation root, not the new default. A same-version packaging correction is not a new application update. Do not rename installed folders in Explorer or edit receipts/registry paths. Portable copies retain their separate supported whole-folder move behavior.
+
+To return an installed copy to the canonical folder: close all writers, back up its actual configuration/data outside both program folders, record the selected update settings and scope/trust policy, then run **that copy’s** `_cyinstall/cyinstall.exe --yes uninstall` on Windows or `_cyinstall/cyinstall --yes uninstall` on Linux. Do not purge or reset user data. Confirm that the canonical destination is available, install the corrected offline package with the same scope and trust policy, and check the preserved profile. Reapply recorded update preferences through CyInstaller’s supported configuration commands if needed. Keep the backup until this is verified. An Ed25519/root-policy installation must retain its signing policy; this procedure does not authorize a downgrade to GitHub mode.
 
 ## Managed updates {#cyinstaller}
 
@@ -65,6 +75,6 @@ After a successful update, Reader confirms that initialization completed and can
 
 ## Recover from an older update launcher {#recovery}
 
-If Reader 0.1.4 or 0.1.5 shows **Invalid update arguments**, its helper stopped before installation. Back up the data, close the old copy and migrate directly with the current offline setup in a separate empty folder. Do not depend on that old updater. Public editions through 0.1.10 did not establish a CyInstaller trust policy. If a custom installation already uses Ed25519 or a root authority, an ordinary update refuses a downgrade to GitHub mode: retain its policy or perform a separate manual installation and explicitly restore the backed-up data.
+If Reader 0.1.4 or 0.1.5 shows **Invalid update arguments**, its helper stopped before installation. Back up the data, close the old copy and follow the occupied-folder migration procedure above using the current offline setup. Do not depend on that old updater. Public editions through 0.1.10 did not establish a CyInstaller trust policy. If a custom installation already uses Ed25519 or a root authority, an ordinary update refuses a downgrade to GitHub mode: retain its policy or perform a separate manual installation and explicitly restore the backed-up data.
 
 Configurations without an explicit MCP profile use Free; chosen profiles remain preserved. For a token and controlled read/edit permissions, select Protected and restart Reader. See [access profiles](doc:mcp#access-profiles). Zig/ZON highlighting and remembered syntax choices remain available; see [syntax modes](doc:syntax-plugins#zig-and-zon). Highlighting does not supply ZLS, compilation, debugging or semantic services.

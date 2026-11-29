@@ -10,7 +10,8 @@
   préservées, fermeture normale, relance et récupération au démarrage.
 - Mode GitHub explicite : dépôt public, HTTPS et SHA-256, sans clé ni signature
   Ed25519/Authenticode. Les politiques signées existantes ne sont pas affaiblies.
-- Migration des anciennes éditions par setup hors ligne dans un autre dossier vide.
+- Paquetage corrigé à version 0.1.11 inchangée : dossier/raccourcis CyCodeReader,
+  destination personnalisable et déplacement des installations existantes encadré.
 - Manuel CyDoc 0.2.0 bilingue, tutoriels guidés, dépannage et navigation améliorée.
 - Core `b902736`, CyUI `e8ccec0` et SDK `e562c73` conservés, dont Zig/ZON.
 

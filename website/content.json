@@ -484,8 +484,8 @@
     "fr": "Linux x64 nécessite Ubuntu 24.04 / glibc 2.39, libcurl et les bibliothèques X11/OpenGL 3.3. Windows inclut ses DLL MSVC. Aucun paquet macOS n’est fourni."
   },
   "download.updates": {
-    "en": "CyInstaller manages installed and portable updates using the configured public GitHub repository, HTTPS and SHA-256, without a signing key. Legacy editions require the offline installer in a separate empty folder after backing up data. Existing Ed25519/root policies cannot downgrade through a normal update.",
-    "fr": "CyInstaller gère les mises à jour installées et portables avec le dépôt GitHub public configuré, HTTPS et SHA-256, sans clé de signature. Les anciennes éditions nécessitent le setup hors ligne dans un autre dossier vide après sauvegarde. Les politiques Ed25519/racine existantes ne sont pas rétrogradées par une mise à jour ordinaire."
+    "en": "CyInstaller manages installed and portable updates using the public GitHub repository, HTTPS and SHA-256. Setup proposes CyCodeReader and permits another writable folder. Back up data and use the verified legacy uninstaller first if the destination is occupied. Existing signed policies cannot downgrade through an ordinary update.",
+    "fr": "CyInstaller gère les mises à jour installées et portables par GitHub public, HTTPS et SHA-256. Le setup propose CyCodeReader et permet un autre dossier accessible. Sauvegardez les données et utilisez d’abord l’ancien désinstalleur vérifié si la cible est occupée. Les politiques signées ne sont pas affaiblies par une mise à jour ordinaire."
   },
   "footer.body": {
     "en": "A separate editor. A shared engine.",

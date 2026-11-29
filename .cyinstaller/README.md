@@ -22,3 +22,17 @@ HTTPS et SHA-256, sans clé ni fichier de signature. Ne retirez pas ce mode. Une
 installation Ed25519/autorité racine conserve sa politique et refuse une mise à
 jour ordinaire vers GitHub. Vérifiez les empreintes des outils avant exécution.
 Le moteur crée les reçus ; chaque portable conserve `data/` et son propre moteur.
+
+## Installation folder correction / Correction du dossier
+
+Use the real name **CyCodeReader** for the default folder and shortcuts. Omit the
+default override so the engine retains the existing `{programs}` parent; custom
+directories remain enabled. This packaging-only correction keeps the 0.1.11 app
+binaries. Follow the occupied-folder/controlled relocation procedure in
+[Distribution](../Docs/Distribution.md); never rename managed folders or fabricate
+receipts. CyInstaller guide main `d0d6ae2` is distinct from engine pin `410d520`.
+
+Le dossier et les raccourcis s’appellent **CyCodeReader**. Le parent `{programs}`
+est conservé et le choix d’un autre dossier reste activé. Les binaires 0.1.11 ne
+sont pas recompilés. Les installations existantes ne sont pas déplacées par le
+nouveau défaut ; utilisez la procédure contrôlée, sans modifier leurs reçus.

@@ -31,7 +31,8 @@ Built with CyUI, it runs independently of the CyCode IDE.
 > updates. The complete bilingual manual uses **CyDoc 0.2.0**. Zig/ZON, native
 > document guards and Free MCP profiles remain. Read the
 > [release notes and limits](Docs/Releases/v0.1.11.md).
-> Existing editions migrate with the offline setup in a separate empty folder;
+> Setup proposes **CyCodeReader** and accepts a custom folder. An occupied legacy
+> destination must be freed through its verified uninstaller, preserving data;
 > see [migration and data](Docs/Distribution.md#first-migration-and-recovery).
 
 [![CyCodeReader with C++ syntax highlighting, tabs, toolbar and minimap](Docs/images/editor.png)](Docs/images/editor.png)
@@ -161,11 +162,16 @@ not provide an Ed25519 signature or Windows Authenticode signature. No key or
 GitHub token is shipped. Use **Updates → Open CyInstaller**; normal save/cancel
 prompts remain active before replacement and relaunch.
 
-To migrate a legacy edition, back up its data and run the offline setup in a
-**separate empty folder**. Installed Windows settings keep their existing
-`%LOCALAPPDATA%/CyCodeReader` locations. Existing Ed25519/root-policy installations
-cannot downgrade through an ordinary update; keep their policy or migrate
-manually into a separate installation. See [distribution and migration](Docs/Distribution.md).
+Setup proposes `%LOCALAPPDATA%/Programs/CyCodeReader` on Windows or
+`~/.local/opt/CyCodeReader` for Linux `.run`; **Browse** accepts another writable
+location. No installer suffix is appended and Program Files is not imposed.
+Back up data and use the verified legacy uninstaller first if the canonical
+folder is occupied. Existing suffixed installations stay in place: use a
+controlled uninstall/reinstall to relocate them, preserving data, scope and trust.
+Never rename installed folders or edit receipts. Installed Windows profiles keep
+`%LOCALAPPDATA%/CyCodeReader`. Existing Ed25519/root policies are not downgraded.
+See [distribution and migration](Docs/Distribution.md). Application binaries stay
+at **0.1.11**; this correction changes packaging and bundled documentation only.
 
 Open files and choose a syntax if needed. Git is optional for file history;
 configure a provider for the built-in chat. Native MCP is included. No Python

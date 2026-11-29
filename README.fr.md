@@ -32,8 +32,8 @@ indépendamment de l’IDE CyCode.
 > mises à jour installées et portables. Le manuel bilingue complet utilise
 > **CyDoc 0.2.0**. Zig/ZON, les protections des documents et le profil MCP Free
 > sont conservés. Consultez les [notes et limites](VERSION.fr.md).
-> Les anciennes éditions migrent avec le setup hors ligne dans un autre dossier
-> vide ; voir [migration et données](Docs/Distribution.md#first-migration-and-recovery).
+> Le setup propose **CyCodeReader** et accepte un dossier personnalisé. Une cible
+> ancienne occupée nécessite sa désinstallation vérifiée en conservant les données ; voir [migration et données](Docs/Distribution.md#first-migration-and-recovery).
 
 [![CyCodeReader avec coloration C++, onglets, barre d’outils et minimap](Docs/images/editor.png)](Docs/images/editor.png)
 
@@ -174,11 +174,17 @@ Windows Authenticode. Aucune clé ni aucun jeton GitHub n’est embarqué.
 **Mises à jour → Ouvrir CyInstaller** conserve la fermeture normale avec les choix
 d’enregistrement/annulation avant le remplacement et la relance.
 
-Pour migrer une ancienne édition, sauvegardez les données et lancez le setup hors
-ligne dans un **autre dossier vide**. Les réglages Windows installés restent dans
-`%LOCALAPPDATA%/CyCodeReader`. Une installation Ed25519/autorité racine ne peut pas
-revenir au mode GitHub par une mise à jour ordinaire : gardez sa politique ou
-migrez manuellement dans une installation séparée. Voir le [guide](Docs/Distribution.md).
+Le setup propose `%LOCALAPPDATA%/Programs/CyCodeReader` sous Windows et
+`~/.local/opt/CyCodeReader` pour Linux `.run` ; **Parcourir** accepte un autre
+emplacement accessible. Aucun suffixe d’installateur ni Program Files imposé.
+Sauvegardez les données et utilisez d’abord l’ancien désinstalleur vérifié si le
+dossier normal est occupé. Les installations avec suffixe restent à leur place :
+leur déplacement nécessite une désinstallation/réinstallation contrôlée avec
+conservation des données, du périmètre et de la confiance. Ne renommez pas leurs
+dossiers et ne modifiez pas les reçus. Les profils Windows restent dans
+`%LOCALAPPDATA%/CyCodeReader` et les politiques signées ne sont pas affaiblies.
+Voir le [guide](Docs/Distribution.md). Les binaires restent en **0.1.11** ; seuls
+le paquetage et la documentation embarquée sont corrigés.
 
 Le manuel hors ligne **CyDoc 0.2.0** est inclus en anglais et français : ouvrez
 `Documentation/Documentation.html` avec son dossier `DocData/`. Le manuel hébergé
