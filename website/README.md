@@ -127,7 +127,7 @@ runtime behavior, installers or platforms.
 ## License
 
 The original application, showcase and artwork retain
-[GPL-3.0-only](../LICENSE); see [COPYRIGHT](../COPYRIGHT). The complete manual retains
+[MIT](../LICENSE); see [COPYRIGHT](../COPYRIGHT). The complete manual retains
 its CyDoc MIT and other dependency notices. It uses image/gallery, with no Three.js
 runtime. See [third-party notices](../THIRD_PARTY_NOTICES.md).
 

@@ -12,7 +12,7 @@
       <strong>CyCodeReader</strong>
     </td>
     <td width="300" align="right" valign="top">
-      <p><sub>Application license</sub><br><a href="LICENSE"><strong>GPL-3.0-only</strong></a></p>
+      <p><sub>Application license</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
       <p><sub>Version</sub><br><a href="Docs/Releases/v0.1.11.md"><strong>0.1.11</strong></a><br><strong>BETA</strong></p>
       <p><a href="https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-win-x64-setup.exe"><strong>Install CyCodeReader</strong></a><br><sub>Windows x64 · installer</sub><br><a href="https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-win-x64-portable.zip">Portable ZIP</a></p>
     </td>
@@ -233,15 +233,15 @@ presentation and its genuine offline HTML manual.
 
 ## License
 
-**CyCodeReader, its original `editor/` library, documentation and examples use
-[GNU GPL v3 only](LICENSE) (`GPL-3.0-only`).** Copyright © 2026 Cyberalien;
+**CyCodeReader, its original `editor/` library, documentation and examples use the
+[MIT License](LICENSE) (`MIT`).** Copyright © 2026 Cyberalien;
 see [COPYRIGHT](COPYRIGHT). Third-party components retain their own terms.
 
 ### Third-party libraries
 
 | Library · source | License · terms | Use / scope |
 | --- | --- | --- |
-| [CyCode Core](https://github.com/MrMybal/CyCode) | [GPL-3.0-only](licenses/CyCode-Core.txt) · [full GPL](LICENSE) | Shared native documents, text session/transport, processes and paged storage. |
+| [CyCode Core](https://github.com/MrMybal/CyCode) | [MIT](licenses/CyCode-Core.txt) | Shared native documents, text session/transport, processes and paged storage. |
 | [Monocypher](https://monocypher.org/) | [BSD-2-Clause OR CC0-1.0](licenses/Monocypher.txt) | Native immutable payload validation. |
 | [CyInstaller 0.1.0](https://github.com/MrMybal/CyInstaller) | [MIT](licenses/CyInstaller-MIT.txt) | Separate distribution tools; [locked source](cyinstaller-source.lock.json). |
 | [CyUI](https://github.com/MrMybal/CyUI) | [MIT](licenses/CyUI.txt) | Modular native interface, code editor, searchable commands, diagnostics and comparisons. |
@@ -262,9 +262,10 @@ Revisions and hashes are recorded in [dependencies.lock.json](dependencies.lock.
 [the CyUI lock](editor/cyui-source.lock.json) and [the CyDoc lock](.CyDocBuild/cydoc.lock.json).
 Retain the [third-party notices](THIRD_PARTY_NOTICES.md) and `licenses/`; this table
 does not replace the complete texts. CyDoc, marked, PrismJS and esbuild notices
-also ship in `Documentation/DocData/licenses/`. Binary recipients must be able to
-obtain the exact corresponding sources and pinned dependencies; this notice does
-not automatically grant access to private dependencies.
+also ship in `Documentation/DocData/licenses/`. Retain the MIT copyright and
+permission notices when redistributing the original code. Published releases
+keep the license notices supplied with those packages; the source license
+change does not replace existing release assets.
 
 ## References and links
 

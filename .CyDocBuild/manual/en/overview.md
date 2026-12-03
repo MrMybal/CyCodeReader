@@ -4,7 +4,7 @@ title: CyCodeReader
 description: Start editing files and choose the guide for your next task.
 section: Start here
 order: 0
-revision: 7
+revision: 8
 kind: guide
 previous:
 next: quickstart#first-work
@@ -42,4 +42,4 @@ Images and diagrams enlarge inside the manual window. Escape closes the enlarged
 
 ## Licence {#licensing}
 
-CyCodeReader is **GPL-3.0-only**. CyDoc and the other dependencies retain their own licences; see [licences](doc:licences#licence).
+CyCodeReader is **MIT**. CyDoc and the other dependencies retain their own licences; see [licences](doc:licences#licence).

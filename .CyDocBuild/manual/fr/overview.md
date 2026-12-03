@@ -4,7 +4,7 @@ title: CyCodeReader
 description: Commencez à modifier des fichiers et trouvez le guide de votre prochaine tâche.
 section: Commencer
 order: 0
-sourceRevision: 7
+sourceRevision: 8
 kind: guide
 previous:
 next: quickstart#first-work
@@ -42,4 +42,4 @@ Images et schémas s’agrandissent dans la fenêtre du manuel. Échap ferme l�
 
 ## Licence {#licensing}
 
-CyCodeReader est sous **GPL-3.0-only**. CyDoc et les autres dépendances conservent leurs licences ; voir les [licences](doc:licences#licence).
+CyCodeReader est sous **MIT**. CyDoc et les autres dépendances conservent leurs licences ; voir les [licences](doc:licences#licence).

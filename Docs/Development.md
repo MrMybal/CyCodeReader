@@ -183,8 +183,9 @@ See [the documentation toolchain](../.CyDocBuild/README.md). Open the generated
 
 ## Licensing and source distribution
 
-CyCodeReader and its original shared editor use [GPL-3.0-only](../LICENSE).
+CyCodeReader and its original shared editor use the [MIT License](../LICENSE).
 Retain [COPYRIGHT](../COPYRIGHT), [third-party notices](../THIRD_PARTY_NOTICES.md)
-and the dependency notices. Binary recipients must have access to the exact
-corresponding sources, pinned dependencies and build scripts; private dependency
-access is not granted automatically by a license notice.
+and the dependency notices. Preserve the MIT copyright and permission notice
+when redistributing original code or substantial portions of it. Third-party
+components keep their own terms. Source locks identify the exact build inputs;
+the MIT transition does not change those source revisions.

@@ -60,8 +60,8 @@
     "fr": "Explorer le manuel"
   },
   "hero.note": {
-    "en": "Independent of CyCode · Built with CyUI · GPL-3.0-only",
-    "fr": "Indépendant de CyCode · Construit avec CyUI · GPL-3.0-only"
+    "en": "Independent of CyCode · Built with CyUI · MIT",
+    "fr": "Indépendant de CyCode · Construit avec CyUI · MIT"
   },
   "image.editor.alt": {
     "en": "CyCodeReader editing sample C++ code, with document tabs, toolbar, syntax highlighting and a minimap.",
@@ -476,8 +476,8 @@
     "fr": "Notes de version et sommes de contrôle"
   },
   "download.note": {
-    "en": "Beta · OpenGL 3.3 required · App-local MSVC runtime included · GPL-3.0-only",
-    "fr": "Bêta · OpenGL 3.3 requis · Runtime MSVC fourni · GPL-3.0-only"
+    "en": "Beta · OpenGL 3.3 required · App-local MSVC runtime included · published 0.1.11: MIT",
+    "fr": "Bêta · OpenGL 3.3 requis · Runtime MSVC fourni · version publiée 0.1.11 : MIT"
   },
   "download.platforms": {
     "en": "Linux x64 requires Ubuntu 24.04 / glibc 2.39, libcurl and X11/OpenGL 3.3 libraries. Windows includes app-local MSVC runtimes. No macOS package is supplied.",
@@ -492,8 +492,8 @@
     "fr": "Un éditeur indépendant. Un moteur partagé."
   },
   "footer.license": {
-    "en": "GPL-3.0-only license",
-    "fr": "Licence GPL-3.0-only"
+    "en": "MIT license",
+    "fr": "Licence MIT"
   },
   "footer.source": {
     "en": "Source on GitHub",

@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- License the original CyCodeReader source, shared editor, documentation and examples under MIT, together with the copyright holder’s MIT permission for the original CyCode Core code used by Reader. Retain all third-party notices and the licenses supplied with existing releases.
+
+### Modifications
+- Passer le code original de CyCodeReader, son éditeur partagé, sa documentation et ses exemples sous MIT, avec l’autorisation MIT du titulaire des droits pour le code original du Core CyCode utilisé par Reader. Conserver les notices tierces et les licences fournies avec les releases existantes.
+
 ## [0.1.11] - 2026-11-29
 <!-- cyinstaller: severity=recommended -->
 

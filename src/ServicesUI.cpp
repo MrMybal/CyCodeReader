@@ -206,10 +206,10 @@ void Reader::extensionPanels() {
                 const auto file=options_.installation/name;
                 if (std::filesystem::is_regular_file(file,ec)) licenses.push_back(file);
             }
-            bool matchingLicense=optionsFilter_.matches("CyCodeReader GPL-3.0-only Copyright", "Licenses "+cyui::tr("Licenses"));
+            bool matchingLicense=optionsFilter_.matches("CyCodeReader MIT Copyright", "Licenses "+cyui::tr("Licenses"));
             for (const auto &file : licenses) matchingLicense|=optionsFilter_.matches(pathUtf8(file.filename()),"Licenses "+cyui::tr("Licenses"));
             if (cyui::beginFilteredSection("Licenses",optionsFilter_,matchingLicense,false)) {
-                ImGui::TextWrapped("%s",cyui::tr("CyCodeReader: GPL-3.0-only. Copyright (c) 2026 Cyberalien. This program comes without any warranty. See LICENSE and COPYRIGHT.").c_str());
+                ImGui::TextWrapped("%s",cyui::tr("CyCodeReader: MIT. Copyright (c) 2026 Cyberalien. This program comes without any warranty. See LICENSE and COPYRIGHT.").c_str());
                 for (const auto &file : licenses) if (optionsFilter_.matches(pathUtf8(file.filename()),"Licenses "+cyui::tr("Licenses"))) {
                     if (ImGui::TreeNode(pathUtf8(file.filename()).c_str())) { const auto text=readTextFileBytes(file);ImGui::TextUnformatted(text.c_str());ImGui::TreePop(); }
                 }
