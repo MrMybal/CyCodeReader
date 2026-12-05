@@ -5,7 +5,7 @@ description: Consultez les notices de l’application et des dépendances.
 section: Aide et référence
 order: 330
 parent: troubleshooting
-sourceRevision: 7
+sourceRevision: 8
 kind: guide
 previous: limits#limits
 next:
@@ -24,7 +24,7 @@ JetBrains Mono Regular 2.304 est fournie sans modification sous SIL Open Font Li
 
 Le titulaire des droits place également le code original du Core CyCode natif utilisé par Reader sous MIT (`licenses/CyCode-Core.txt`). La révision source verrouillée reste inchangée. PagedText utilise Monocypher 4.0.3 sous BSD-2-Clause ou CC0-1.0, avec sa notice complète dans `licenses/Monocypher.txt`.
 
-CyMCPSDK 0.7.1 (Core/Platform/Http/MCP/AI/ChatUI), MD4C, cpp-httplib et PicoSHA2 sont des composants MIT. Leurs notices se trouvent dans licenses. Le SDK est compilé depuis sa révision publiée verrouillée ; aucun environnement SDK Python n’est requis.
+CyMCPSDK 0.8.0 (Core/Platform/Http/MCP/AI/ChatUI), MD4C, cpp-httplib et PicoSHA2 sont des composants MIT. Leurs notices se trouvent dans licenses. Le SDK est compilé depuis sa révision publiée verrouillée ; aucun environnement SDK Python n’est requis.
 
 ## Versions publiées {#published-versions}
 

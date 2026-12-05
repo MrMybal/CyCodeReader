@@ -68,7 +68,7 @@ int automationCli(const std::vector<std::string> &args){
               "Edits never save implicitly. Use jsonl/serve or --connect for multi-call revisions.\n";return 0;
         }
         if(access!="read"&&access!="edit")throw cymcp::Error("InvalidArguments","Access must be read or edit");
-        if(data.empty()){
+        if(data.empty()&&connect.empty()){
 #ifdef _WIN32
             const char *base=std::getenv("LOCALAPPDATA");
 #else
@@ -79,9 +79,11 @@ int automationCli(const std::vector<std::string> &args){
         }
         const auto settings=config.empty()?Json::object():readJson(utf8Path(config));
         std::unique_ptr<Core> core;std::unique_ptr<Automation> host;std::shared_ptr<cymcp::Registry> registry;
-        Json endpoint;
+        Json endpoint;std::shared_ptr<cymcp::McpClient> nativeMcp;
         if(connect.empty()){
             auto options=AutomationOptions::fromJson(settings);options.namedCopies=native.empty();
+            if(options.documentationDirectory.empty())options.documentationDirectory=readerDocumentationDirectory(utf8Path(args.front()));
+            if(full){options.compact=false;options.codeMode=false;options.documentation=false;}
             if(native.empty()){core=std::make_unique<Core>(utf8Path(plugins));for(const auto &file:files)core->add(Document::open(utf8Path(file)));}
             host=std::make_unique<Automation>(utf8Path(data),[&](const auto &m,const auto &p,const auto &c){return native.empty()?dispatchTextSession(*core,m,p,c):legacyEndpointRequest(utf8Path(native),m,p,c);},false,options);
             if(settings.contains("remoteServers"))host->connectRemotes(settings.at("remoteServers"));registry=host->view(access);
@@ -92,6 +94,30 @@ int automationCli(const std::vector<std::string> &args){
                 const auto base=connect.substr(0,connect.size()-url.target.size());
                 endpoint={{"protocol","cycodereader-cymcp/1"},{"url",base+"/v1"},{"requireToken",false}};
             }else endpoint=readJson(utf8Path(connect));
+            if(command=="mcp"&&!full){
+                if(endpoint.value("protocol",std::string{})!="cycodereader-cymcp/1")throw cymcp::Error("UnsupportedDescriptor","Copy a current Reader connection descriptor");
+                const auto baseUrl=endpoint.at("url").get<std::string>();const auto parsed=cymcp::parse_url(baseUrl);
+                if(!parsed.loopback||parsed.scheme!="http"||parsed.target!="/v1")throw cymcp::Error("InvalidDescriptor","Reader instance must use loopback HTTP");
+                const auto url=baseUrl.substr(0,baseUrl.size()-parsed.target.size())+"/mcp";
+                const auto token=endpoint.value("requireToken",true)?endpoint.at(access=="edit"?"editToken":"readToken").get<std::string>():std::string{};
+                nativeMcp=std::make_shared<cymcp::McpClient>(url,token);nativeMcp->connect();
+                registry=std::make_shared<cymcp::Registry>(cymcp::Policy::allow_all());
+                for(const auto &spec:nativeMcp->list_tools()){
+                    cymcp::Operation op;op.name=spec.at("name");op.description=spec.value("description",std::string{});op.input_schema=spec.at("inputSchema");op.output_schema=spec.value("outputSchema",Json{{"type","object"}});op.read_only=spec.value("annotations",Json::object()).value("readOnlyHint",false);
+                    const auto name=op.name;op.handler=[nativeMcp,name](const Json &p,const cymcp::CallContext &c){
+                        const auto result=nativeMcp->call_tool(name,p,c.cancellation);
+                        if(result.value("isError",false)){
+                            const auto content=result.value("content",Json::array());
+                            if(!content.empty()&&content[0].contains("text")){
+                                const auto error=Json::parse(content[0].at("text").get<std::string>(),nullptr,false);
+                                if(error.is_object())throw cymcp::Error(error.value("code","RemoteToolFailed"),error.value("message","Reader MCP operation failed"));
+                            }
+                            throw cymcp::Error("RemoteToolFailed","Reader MCP operation failed");
+                        }
+                        return result.contains("structuredContent")?result.at("structuredContent"):result;
+                    };registry->add(std::move(op));
+                }
+            }else{
             const auto advertised=remoteRequest(endpoint,access,{{"method","describe"}});
             registry=std::make_shared<cymcp::Registry>(cymcp::Policy::allow_all());
             for(const auto &spec:advertised.at("operations")){
@@ -100,10 +126,20 @@ int automationCli(const std::vector<std::string> &args){
                 const auto name=op.name;op.handler=[endpoint,access,name](const Json &p,const cymcp::CallContext &c){
                     return remoteRequest(endpoint,access,{{"method","invoke"},{"name",name},{"arguments",p}},c.cancellation);};registry->add(std::move(op));
             }
+            }
         }
-        const auto dispatch=[&](const Json &message){cymcp::CallContext c;c.request_id=cymcp::random_token(16);return cymcp::dispatch_app(*registry,message,c);};
+        auto gateway=host?host->tools(access,!full):std::shared_ptr<const cymcp::Registry>{};
+        const auto dispatch=[&](const Json &message){
+            auto request=message;if(request.contains("name")&&request.at("name").is_string())request["name"]=nativeOperationName(request.at("name"));
+            const bool sdk=request.value("name",std::string{}).starts_with("cy_");
+            if(!host&&sdk)return remoteRequest(endpoint,access,request);
+            cymcp::CallContext c;c.principal=access;c.request_id=cymcp::random_token(16);
+            return cymcp::dispatch_app(sdk?*gateway:*registry,request,c);
+        };
         if(command=="list"||command=="describe"){
-            std::cout<<(positional.size()>1?registry->describe(positional[1]):registry->describe()).dump()<<'\n';return 0;
+            auto descriptions=positional.size()>1?registry->describe(nativeOperationName(positional[1])):registry->describe();
+            if(positional.size()>1)descriptions["name"]=positional[1];
+            std::cout<<descriptions.dump()<<'\n';return 0;
         }
         if(command=="invoke"){
             if(positional.size()<2)throw cymcp::Error("InvalidArguments","Operation name required");
@@ -119,9 +155,7 @@ int automationCli(const std::vector<std::string> &args){
             }return 0;
         }
         if(command=="mcp"){
-            std::shared_ptr<const cymcp::Registry> tools=registry;std::unique_ptr<cymcp::ToolGateway> gateway;
-            if(host)tools=host->tools(access,!full);
-            else if(!full){gateway=std::make_unique<cymcp::ToolGateway>(registry);tools=gateway->tools();}
+            std::shared_ptr<const cymcp::Registry> tools=host?gateway:registry;
             auto server=host?host->mcp(tools):std::make_unique<cymcp::McpServer>(*tools,"CyCodeReader proxy");
             server->serve_stdio(std::cin,std::cout);return 0;
         }

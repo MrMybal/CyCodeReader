@@ -1,3 +1,4 @@
+#include "ReaderInsight.h"
 #include "Reader.h"
 #include "Branding.h"
 #include "cycode/Paths.h"
@@ -48,6 +49,7 @@ void saveCapture(const std::filesystem::path &path,int width,int height) {
 }
 }
 int main(int argc,char **argv) {
+    cycode::reader::ReaderInsight insight;
     using namespace cycode;
     SDL_Window *window=nullptr; SDL_GLContext context=nullptr;
     bool hidden=false, initialized=false; int frameLimit=0;

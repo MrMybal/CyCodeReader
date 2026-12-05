@@ -1,3 +1,4 @@
+#include "ReaderInsight.h"
 #include "automation_cli.h"
 #include "Core.h"
 #include "Bridge.h"
@@ -9,6 +10,7 @@
 #include <shellapi.h>
 #endif
 int main(int argc,char **argv) {
+    cycode::reader::ReaderInsight insight;
     try {
         std::vector<std::string> args;
 #ifdef _WIN32

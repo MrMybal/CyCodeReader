@@ -6,11 +6,21 @@
 #include <cymcp/performance.hpp>
 #include <future>
 #include <map>
+#ifndef CYCODE_READER_HAS_CODE_MODE
+#define CYCODE_READER_HAS_CODE_MODE 0
+#endif
 namespace cycode::reader {
+std::string sdkOperationName(std::string);
+std::string nativeOperationName(std::string);
+std::filesystem::path readerDocumentationDirectory(const std::filesystem::path& executable);
 const char* accessProfileName(cymcp::LocalAccessProfile);
 struct AutomationOptions {
     cymcp::LocalAccessProfile accessProfile=cymcp::LocalAccessProfile::free;
     bool compact=true,resources=true,notifications=true,metrics=false,diskResults=true,allowPlugins=false,namedCopies=true;
+    bool codeMode=CYCODE_READER_HAS_CODE_MODE,documentation=true;
+    size_t codeModeWorkers=1;
+    std::filesystem::path documentationDirectory;
+    std::vector<cymcp::DocumentationLink> documentationLinks;
     size_t inlineBytes=16384,resultMemoryBytes=64*1024*1024,resultDiskBytes=512*1024*1024;
     int resultTtlSeconds=300,cacheTtlSeconds=30;
     size_t durableJobBytes=512*1024*1024,maxDurableJobs=1024;
@@ -22,7 +32,7 @@ public:
     Automation(std::filesystem::path data,Dispatch,bool gui,AutomationOptions={});
     ~Automation();
     std::shared_ptr<cymcp::Registry> registry() const{return registry_;}
-    std::shared_ptr<cymcp::Registry> view(const std::string &principal) const;
+    std::shared_ptr<cymcp::Registry> view(const std::string &principal,bool discovery=false) const;
     std::shared_ptr<const cymcp::Registry> tools(const std::string &principal,bool compact) const;
     std::shared_ptr<cymcp::ResourceRegistry> resources() const{return resources_;}
     std::unique_ptr<cymcp::McpServer> mcp(std::shared_ptr<const cymcp::Registry>) const;
@@ -35,6 +45,9 @@ public:
     Json status() const;
     const std::filesystem::path& dataDirectory() const{return data_;}
 private:
+    void addDiscovery(const std::string&);
+    void registerDocumentation();
+    cymcp::ToolGatewayOptions gatewayOptions() const;
     Json perform(const std::string&,const std::string&,const Json&,const cymcp::CallContext&);
     bool allowed(const std::string&,const cymcp::CallContext&) const;
     Json jobs(const Json&,const cymcp::CallContext&);
@@ -46,7 +59,7 @@ private:
     std::unique_ptr<ProfileLease> lease_;
     std::filesystem::path data_,descriptor_;
     Dispatch dispatch_;AutomationOptions options_;bool gui_;
-    std::shared_ptr<cymcp::Registry> registry_;
+    std::shared_ptr<cymcp::Registry> registry_,discovery_;
     std::shared_ptr<cymcp::ResourceRegistry> resources_;
     std::shared_ptr<cymcp::ChangeFeed> changes_;
     std::shared_ptr<cymcp::PerformanceMonitor> performance_;

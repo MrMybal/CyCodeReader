@@ -1,10 +1,10 @@
 {
   "name": "CyCodeReader",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "repository": "https://github.com/MrMybal/CyCodeReader",
-  "releases": "https://github.com/MrMybal/CyCodeReader/releases/tag/v0.1.11",
-  "portable": "https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-win-x64-portable.zip",
-  "setup": "https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-win-x64-setup.exe",
+  "releases": "https://github.com/MrMybal/CyCodeReader/releases/tag/v0.1.12",
+  "portable": "https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.12/CyCodeReader-0.1.12-win-x64-portable.zip",
+  "setup": "https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.12/CyCodeReader-0.1.12-win-x64-setup.exe",
   "assets": {
     "logo.png": "icons/CyCodeReader.png",
     "editor.png": "Docs/images/editor.png",
@@ -14,8 +14,8 @@
     "git-history.png": "Docs/images/git-history.png",
     "manual.jpg": "website/assets/manual.jpg"
   },
-  "publishedVersion": "0.1.11",
-  "linuxSetup": "https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-linux-x64-setup.run",
-  "linuxDeb": "https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-linux-x64.deb",
-  "linuxPortable": "https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-linux-x64-portable.zip"
+  "publishedVersion": "0.1.12",
+  "linuxSetup": "https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.12/CyCodeReader-0.1.12-linux-x64-setup.run",
+  "linuxDeb": "https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.12/CyCodeReader-0.1.12-linux-x64.deb",
+  "linuxPortable": "https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.12/CyCodeReader-0.1.12-linux-x64-portable.zip"
 }

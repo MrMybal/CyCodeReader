@@ -1,11 +1,20 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.12] - 2026-12-05
+<!-- cyinstaller: severity=recommended -->
 
 ### Changed
+- Integrate CyMCPSDK 0.8.0 at 721df76 and native Core b29fdd9, preserving source API 1 and existing access profiles.
+- Enable embedded Code Mode and lazy documentation discovery by default; keep native-only builds and runtime configuration available.
+- Expose categorized tool discovery and SDK-native paged result grep without replaying commands. Preserve legacy CLI/MCP contracts and aliases.
+- Add opt-in app-owned CyInsight tracing with static metadata scopes and no automatic capture.
 - License the original CyCodeReader source, shared editor, documentation and examples under MIT, together with the copyright holder’s MIT permission for the original CyCode Core code used by Reader. Retain all third-party notices and the licenses supplied with existing releases.
 
 ### Modifications
+- Intégrer CyMCPSDK 0.8.0 en 721df76 et le Core natif b29fdd9, en conservant l’API source 1 et les profils d’accès.
+- Activer Code Mode embarqué et l’index documentaire différé par défaut ; conserver la configuration et les compilations sans Code Mode.
+- Ajouter la découverte par catégories et le grep natif paginé sans réexécuter les commandes ; conserver les contrats et alias CLI/MCP historiques.
+- Intégrer les traces CyInsight optionnelles, avec session appartenant à l’application, noms statiques et aucune capture automatique.
 - Passer le code original de CyCodeReader, son éditeur partagé, sa documentation et ses exemples sous MIT, avec l’autorisation MIT du titulaire des droits pour le code original du Core CyCode utilisé par Reader. Conserver les notices tierces et les licences fournies avec les releases existantes.
 
 ## [0.1.11] - 2026-11-29

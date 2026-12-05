@@ -4,6 +4,7 @@
 #include "cycode/Paths.h"
 #include "cycode/TextFile.h"
 #include <fstream>
+#include <cymcp/insight.hpp>
 #include <algorithm>
 #include <cctype>
 #ifdef _WIN32
@@ -78,6 +79,25 @@ AutomationOptions AutomationOptions::fromJson(const Json &j){
         if(j.contains("accessProfile")&&profile!=o.accessProfile)throw cymcp::Error("InvalidOptions","Conflicting MCP access profiles");
         o.accessProfile=profile;
     }
+    o.codeMode=j.value("codeMode",o.codeMode);o.codeModeWorkers=j.value("codeModeWorkers",o.codeModeWorkers);
+    if(!o.codeModeWorkers||o.codeModeWorkers>8)throw cymcp::Error("InvalidOptions","Code Mode workers must be between 1 and 8");
+    if(o.codeMode&&!CYCODE_READER_HAS_CODE_MODE)throw cymcp::Error("Unsupported","This Reader build has no Code Mode; set codeMode=false");
+    if(j.contains("documentationDirectory"))o.documentationDirectory=utf8Path(j.at("documentationDirectory").get<std::string>());
+    if(j.contains("documentation")){
+        const auto &docs=j.at("documentation");
+        if(docs.is_boolean())o.documentation=docs.get<bool>();
+        else if(docs.is_object()){
+            o.documentation=docs.value("enabled",true);
+            if(o.documentation&&docs.contains("entries")){
+                if(!docs.at("entries").is_array()||docs.at("entries").empty())throw cymcp::Error("InvalidOptions","Enabled documentation entries must be a nonempty array");
+                for(const auto &item:docs.at("entries")){
+                    cymcp::DocumentationLink d;d.id=item.at("id");d.title=item.at("title");d.uri=item.at("uri");
+                    d.kind=item.value("kind","app");d.format=item.value("format","link");d.mime_type=item.value("mime_type",item.value("mimeType",std::string{}));
+                    d.description=item.value("description",std::string{});d.language=item.value("language",std::string{});d.version=item.value("version",std::string{});o.documentationLinks.push_back(std::move(d));
+                }
+            }
+        }else throw cymcp::Error("InvalidOptions","documentation must be a boolean or object");
+    }
     o.compact=j.value("compact",o.compact);o.resources=j.value("resources",o.resources);
     o.notifications=j.value("notifications",o.notifications);o.metrics=j.value("metrics",o.metrics);
     o.diskResults=j.value("diskResults",o.diskResults);o.allowPlugins=j.value("allowPlugins",o.allowPlugins);
@@ -92,6 +112,7 @@ AutomationOptions AutomationOptions::fromJson(const Json &j){
 }
 Automation::Automation(std::filesystem::path data,Dispatch dispatch,bool gui,AutomationOptions options)
     :data_(std::filesystem::absolute(data).lexically_normal()),dispatch_(std::move(dispatch)),options_(options),gui_(gui){
+    if(options_.codeMode&&!CYCODE_READER_HAS_CODE_MODE)throw cymcp::Error("Unsupported","This Reader build has no Code Mode");
     cymcp::private_directory(data_);lease_=std::make_unique<ProfileLease>(data_/"profile.lock");cymcp::private_directory(data_/"jobs");
     const auto identity=data_/"profile-id.json";
     if(std::filesystem::exists(identity))profileId_=load(identity,4096).at("id").get<std::string>();
@@ -102,20 +123,22 @@ Automation::Automation(std::filesystem::path data,Dispatch dispatch,bool gui,Aut
         ? cymcp::Policy([this](const auto &c,const auto &n,const auto &){return allowed(n,c)?cymcp::Decision::allow:cymcp::Decision::deny;})
         : cymcp::Policy::allow_all();
     registry_=std::make_shared<cymcp::Registry>(policy);
+    discovery_=std::make_shared<cymcp::Registry>(cymcp::Policy::allow_all());discovery_->set_change_feed(changes_);
     registry_->set_change_feed(changes_);registry_->set_performance_monitor(performance_);
     cymcp::ResourceOptions storage;storage.chunk_bytes=32768;storage.max_stored_bytes=options_.resultMemoryBytes;
     storage.result_ttl=std::chrono::seconds(options_.resultTtlSeconds);storage.max_disk_bytes=options_.resultDiskBytes;
     if(options_.diskResults)storage.disk_directory=data_/"results";
     resources_=std::make_shared<cymcp::ResourceRegistry>(cymcp::Policy::allow_all(),storage);resources_->set_change_feed(changes_);
+    registerDocumentation();
     const auto catalogue=Json::parse(readerOperationManifest);
     for(const auto &spec:catalogue.at("operations")){
         if(spec.value("guiOnly",false)&&!gui_)continue;
         if(!options_.namedCopies&&spec.at("id")=="documents_save_as")continue;
-        const auto name=spec.at("id").get<std::string>();contracts_[name]=spec;
-        cymcp::Operation op;op.name=name;op.description=spec.at("description");
+        const auto legacyName=spec.at("id").get<std::string>();const auto name=legacyName;contracts_[name]=spec;
+        cymcp::Operation op;op.name=name;op.description=spec.at("description").get<std::string>()+" Legacy CLI/API alias: "+legacyName+".";
         op.input_schema=spec.at("inputSchema");op.output_schema=spec.at("outputSchema");op.read_only=spec.value("readOnly",spec.at("permissions").empty());
         const auto method=spec.at("nativeMethod").get<std::string>();
-        op.handler=[this,name,method](const Json &p,const cymcp::CallContext &c){return perform(name,method,p,c);};registry_->add(std::move(op));
+        op.handler=[this,name,method](const Json &p,const cymcp::CallContext &c){return perform(name,method,p,c);};registry_->add(std::move(op));addDiscovery(name);
     }
     // Previously interrupted actions are outcomes to reconcile, never work to replay.
     for(const auto &entry:std::filesystem::directory_iterator(data_/"jobs"))if(entry.path().extension()==".json"){
@@ -132,32 +155,21 @@ bool Automation::allowed(const std::string &name,const cymcp::CallContext &c) co
     }
     return c.principal=="read"||c.principal=="edit"||c.principal=="chat-read"||c.principal=="chat-edit";
 }
-std::shared_ptr<cymcp::Registry> Automation::view(const std::string &principal) const{
+std::shared_ptr<cymcp::Registry> Automation::view(const std::string &principal,bool discovery) const{
     std::lock_guard lock(contractsMutex_);
     auto result=std::make_shared<cymcp::Registry>(cymcp::Policy::allow_all());
-    for(const auto &description:registry_->describe()){
+    auto source=discovery?discovery_:registry_;
+    for(const auto &description:source->describe()){
         const auto name=description.at("name").get<std::string>();cymcp::Operation op;
         op.name=name;op.description=description.at("description");op.input_schema=description.at("inputSchema");
-        op.output_schema=description.value("outputSchema",object());op.read_only=contracts_.at(name).value("readOnly",contracts_.at(name).at("permissions").empty());
-        op.handler=[this,principal,name](const Json &p,const cymcp::CallContext &context){auto c=context;c.principal=principal;
+        op.output_schema=description.value("outputSchema",object());op.read_only=contracts_.at(nativeOperationName(name)).value("readOnly",contracts_.at(nativeOperationName(name)).at("permissions").empty());
+        op.handler=[this,source,principal,name](const Json &p,const cymcp::CallContext &context){auto c=context;if(!principal.empty())c.principal=principal;
             // Chat permissions are an independent explicit user choice.
-            if(principal.starts_with("chat-")&&!allowed(name,c))throw cymcp::Error("AccessDenied","Chat document editing is disabled");
-            return registry_->invoke(name,p,c);};
+            if(principal.starts_with("chat-")&&!allowed(nativeOperationName(name),c))throw cymcp::Error("AccessDenied","Chat document editing is disabled");
+            return source->invoke(name,p,c);};
         result->add(std::move(op));
     }
     result->set_change_feed(changes_);return result;
-}
-std::shared_ptr<const cymcp::Registry> Automation::tools(const std::string &principal,bool compact) const{
-    auto result=view(principal);
-    if(!compact)return result;
-    cymcp::ToolGatewayOptions options;options.inline_bytes=options_.inlineBytes;
-    auto gateway=std::make_shared<cymcp::ToolGateway>(result,options,resources_)->tools();
-    auto bound=std::make_shared<cymcp::Registry>(cymcp::Policy::allow_all());
-    for(const auto &spec:gateway->describe()){
-        cymcp::Operation op;op.name=spec.at("name");op.description=spec.at("description");op.input_schema=spec.at("inputSchema");op.output_schema=spec.value("outputSchema",object());
-        const auto name=op.name;op.handler=[gateway,principal,name](const Json &p,const cymcp::CallContext &input){auto c=input;c.principal=principal;return gateway->invoke(name,p,c);};bound->add(std::move(op));
-    }
-    bound->set_change_feed(changes_);return bound;
 }
 std::unique_ptr<cymcp::McpServer> Automation::mcp(std::shared_ptr<const cymcp::Registry> tools) const{
     cymcp::McpServerOptions o;o.cache_ttl=std::chrono::seconds(options_.cacheTtlSeconds);o.changes=changes_;
@@ -165,7 +177,7 @@ std::unique_ptr<cymcp::McpServer> Automation::mcp(std::shared_ptr<const cymcp::R
     return std::make_unique<cymcp::McpServer>(*tools,"CyCodeReader",o);
 }
 Json Automation::invoke(std::string name,const Json &p,std::string principal,const cymcp::CallContext &context){
-    if(name.starts_with("op_"))name.erase(0,3);auto c=context;c.principal=std::move(principal);
+    name=nativeOperationName(std::move(name));auto c=context;c.principal=std::move(principal);
     if(c.request_id.empty())c.request_id=cymcp::random_token(16);
     return registry_->invoke(name,p,c);
 }
@@ -227,6 +239,7 @@ Json Automation::perform(const std::string &name,const std::string &method,const
     return execute(name,p,incoming,[&](const auto &context){return dispatch_(method,p,context);});
 }
 Json Automation::execute(const std::string &name,const Json &p,const cymcp::CallContext &incoming,const std::function<Json(const cymcp::CallContext&)> &work){
+    CYMCP_INSIGHT_SCOPE("Reader/Operation");
     auto c=incoming;c.cancellation=incoming.cancellation.child();c.cancellation.check();
     const auto id=cymcp::random_token(16);
     Json job={{"id",id},{"owner",c.principal},{"operation",name},{"requestId",c.request_id},{"status","running"},
@@ -252,7 +265,10 @@ Json Automation::execute(const std::string &name,const Json &p,const cymcp::Call
 }
 Json Automation::request(const Json &message,const cymcp::CallContext &c){
     if(message.contains("jsonrpc"))return serverMcp_->handle(message,c);
-    return cymcp::dispatch_app(*registry_,message,c);
+    auto normalized=message;
+    if(normalized.contains("name")&&normalized.at("name").is_string())normalized["name"]=nativeOperationName(normalized.at("name"));
+    const bool gateway=(normalized.value("method",std::string{})=="describe"&&normalized.value("gateway",false)) || normalized.value("name",std::string{}).starts_with("cy_");
+    return cymcp::dispatch_app(gateway?*serverTools_:*registry_,normalized,c);
 }
 void Automation::start(const std::filesystem::path &descriptor){
     if(server_)return;descriptor_=std::filesystem::absolute(descriptor);
@@ -263,8 +279,7 @@ void Automation::start(const std::filesystem::path &descriptor){
             throw cymcp::Error("DescriptorBusy","Preserve an existing descriptor belonging to another profile; choose a separate path");
     }
     readToken_.clear();editToken_.clear();
-    cymcp::ToolGatewayOptions gateway;gateway.inline_bytes=options_.inlineBytes;
-    serverTools_=options_.compact?std::make_shared<cymcp::ToolGateway>(registry_,gateway,resources_)->tools():registry_;
+    serverTools_=tools("",options_.compact);
     serverMcp_=mcp(serverTools_);
     const auto access=cymcp::local_access_settings(options_.accessProfile);
     const auto endpoint=[this](const Json&m,const cymcp::CallContext&incoming){
@@ -285,7 +300,7 @@ void Automation::start(const std::filesystem::path &descriptor){
     auto value=Json{{"protocol","cycodereader-cymcp/1"},{"profileId",profileId_},
         {"url","http://127.0.0.1:"+std::to_string(port)+"/v1"},{"mcpUrl","http://127.0.0.1:"+std::to_string(port)+"/mcp"},
         {"accessProfile",accessProfileName(options_.accessProfile)},{"requireToken",access.require_token},
-        {"controlOperations",access.control_operations},{"sdkVersion",cymcp::version}};
+        {"controlOperations",access.control_operations},{"sdkVersion",cymcp::version},{"codeMode",options_.codeMode},{"documentation",options_.documentation}};
     if(access.require_token){value["readToken"]=readToken_;value["editToken"]=editToken_;}
     write(descriptor_,value);published_=value.dump();ownsDescriptor_=true;
 }
@@ -307,7 +322,7 @@ Json Automation::status() const{return {{"sdk","CyMCPSDK"},{"version",cymcp::ver
     {"requireToken",cymcp::local_access_settings(options_.accessProfile).require_token},
     {"controlOperations",cymcp::local_access_settings(options_.accessProfile).control_operations},{"operations",registry_->size()},{"gui",gui_},{"compact",options_.compact},
     {"resources",options_.resources},{"notifications",options_.notifications},{"metrics",options_.metrics},{"pluginsAllowed",!cymcp::local_access_settings(options_.accessProfile).control_operations||options_.allowPlugins},{"chatPluginsAllowed",options_.allowPlugins},
-    {"pagedAutomation",false},{"durableJobResults",true},{"resourceStorage",resources_->storage_stats()},{"durableJobBytes",options_.durableJobBytes},{"maxDurableJobs",options_.maxDurableJobs}};}
+    {"codeMode",options_.codeMode},{"codeModeCompiled",bool(CYCODE_READER_HAS_CODE_MODE)},{"codeModeWorkers",options_.codeModeWorkers},{"documentation",options_.documentation},{"documentationEntries",options_.documentationLinks.size()},{"pagedAutomation",false},{"durableJobResults",true},{"resourceStorage",resources_->storage_stats()},{"durableJobBytes",options_.durableJobBytes},{"maxDurableJobs",options_.maxDurableJobs}};}
 Json dispatchTextSession(Core &core,const std::string &method,const Json &p,const cymcp::CallContext &c){
     c.cancellation.check();std::lock_guard lock(core.mutex());c.cancellation.check();
     if(method=="documents.saveAs"){

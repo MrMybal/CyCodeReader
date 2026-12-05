@@ -1,32 +1,15 @@
-# CyCodeReader 0.1.11
+# CyCodeReader 0.1.12
 
-[English](Docs/Releases/v0.1.11.md) · [README français](README.fr.md)
+[English](Docs/Releases/v0.1.12.md) · [README français](README.fr.md)
 
-29 novembre 2026 · **BÊTA** · Windows x64 et Linux x64 Ubuntu 24.04.
+5 décembre 2026 · **BÊTA** · Windows x64 et Linux x64 Ubuntu 24.04.
 
-- CyInstaller `410d520` : setups Windows hors ligne/web, Linux `.run`/`.deb` et
-  portables autonomes sur les deux systèmes. Aucun dépôt APT éditeur.
-- Mise à jour avec le moteur propre à chaque installation/copie, données
-  préservées, fermeture normale, relance et récupération au démarrage.
-- Mode GitHub explicite : dépôt public, HTTPS et SHA-256, sans clé ni signature
-  Ed25519/Authenticode. Les politiques signées existantes ne sont pas affaiblies.
-- Paquetage corrigé à version 0.1.11 inchangée : dossier/raccourcis CyCodeReader,
-  destination personnalisable et déplacement des installations existantes encadré.
-- Manuel CyDoc 0.2.0 bilingue, tutoriels guidés, dépannage et navigation améliorée.
-- Core `b902736`, CyUI `e8ccec0` et SDK `e562c73` conservés, dont Zig/ZON.
+- CyMCPSDK 0.8.0 `721df76` et Core `b29fdd9`, API source 1 conservée.
+- Code Mode JavaScript embarqué activé par défaut, sans Node.js, shell ou processus auxiliaire ; mode natif sans Code Mode disponible.
+- Découverte par catégories, schémas à la demande, grep natif paginé sans réexécution des commandes et index documentaire différé activé.
+- Ressources IA et manuel CyDoc bilingue lisibles explicitement ; les liens externes ne sont pas téléchargés.
+- Profils d’accès, permissions du chat, schémas, annulations, révisions et reçus durables préservés.
+- Intégration CyInsight optionnelle : session appartenant à l’application, traces statiques, aucune capture automatique.
+- Licence MIT pour le code original, notices tierces conservées. Installateurs et portables CyInstaller sous mode GitHub, sans clé.
 
-Les onglets et l’historique Annuler ne sont pas restaurés intégralement après
-relance. Enregistrez vos fichiers. Aucun binaire macOS n’est fourni.
-
-[Téléchargements et empreintes](https://github.com/MrMybal/CyCodeReader/releases/tag/v0.1.11)
-· [Migration et données](Docs/Distribution.md).
-
-## Versions précédentes
-
-<a id="cycodereader-0110"></a>
-<a id="zig-et-zon"></a>
-<a id="téléchargements"></a>
-<a id="limites"></a>
-
-Les détails et téléchargements historiques de la 0.1.10 sont conservés dans ses
-[notes françaises](Docs/Releases/v0.1.10.fr.md).
+Enregistrez vos documents avant une mise à jour : onglets non enregistrés et historique Annuler ne sont pas restaurés intégralement. Aucun binaire Android ou macOS n’est annoncé.

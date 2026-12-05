@@ -18,6 +18,9 @@ def main():
     parser.add_argument('--cyui-development',action='store_true',help='Explicit opt-in to an unpublished local CyUI checkout')
     parser.add_argument('--deps',type=Path,help='Use an existing checksum-pinned dependency cache')
     parser.add_argument('--public-updates',action='store_true',help='Enable CyInstaller checks in managed release installations')
+    parser.add_argument('--curl-prefix',type=Path,help='CMake prefix of a trusted libcurl development package')
+    parser.add_argument('--no-code-mode',action='store_true',help='Compile without the embedded JavaScript gateway')
+    parser.add_argument('--insight',action='store_true',help='Enable opt-in app-owned CyInsight profiling')
     parser.add_argument('--build-tests',action='store_true',help='Compile native tests in a separate build; do not execute them')
     parser.add_argument('--run-tests',action='store_true',help='Compile and execute native tests explicitly')
     args=parser.parse_args()
@@ -42,8 +45,10 @@ def main():
     build=(args.build_dir or ROOT/'runtime'/(name+('-vs' if sys.platform=='win32' else ''))).resolve()
     build.mkdir(parents=True,exist_ok=True);log=build/'build.log'
     generator=['-G','Visual Studio 17 2022','-A','x64'] if sys.platform=='win32' else ['-G','Ninja',f'-DCMAKE_MAKE_PROGRAM={ninja or "ninja"}']
-    commands=[[cmake,'-S',str(ROOT),'-B',str(build),*generator,f'-DCMAKE_BUILD_TYPE={args.configuration}',f'-DCYUI_DIR={args.cyui.resolve() if args.cyui else ""}',f'-DCYCODE_EDITOR_DEPS={args.deps.resolve() if args.deps else ROOT/"runtime/deps"}',f'-DCYCODE_READER_PUBLIC_UPDATES={"ON" if args.public_updates else "OFF"}',f'-DCYCODE_CYUI_DEVELOPMENT={"ON" if args.cyui_development else "OFF"}',f'-DCYCODE_READER_BUILD_GUI={"OFF" if args.core_only else "ON"}',f'-DBUILD_TESTING={"ON" if args.build_tests else "OFF"}'],
+    commands=[[cmake,'-S',str(ROOT),'-B',str(build),*generator,f'-DCMAKE_BUILD_TYPE={args.configuration}',f'-DCYUI_DIR={args.cyui.resolve() if args.cyui else ""}',f'-DCYCODE_EDITOR_DEPS={args.deps.resolve() if args.deps else ROOT/"runtime/deps"}',f'-DCYCODE_READER_PUBLIC_UPDATES={"ON" if args.public_updates else "OFF"}',f'-DCYCODE_CYUI_DEVELOPMENT={"ON" if args.cyui_development else "OFF"}',f'-DCYCODE_READER_BUILD_GUI={"OFF" if args.core_only else "ON"}',f'-DCYCODE_READER_CODE_MODE={"OFF" if args.no_code_mode else "ON"}',f'-DCYCODE_READER_ENABLE_INSIGHT={"ON" if args.insight else "OFF"}',f'-DBUILD_TESTING={"ON" if args.build_tests else "OFF"}'],
               [cmake,'--build',str(build),'--config',args.configuration,'--parallel','4']]
+    if args.curl_prefix:
+        commands[0].append(f'-DCMAKE_PREFIX_PATH={args.curl_prefix.resolve()}')
     if args.core_root:
         commands[0].append(f'-DCYCODE_CORE_ROOT={args.core_root.resolve()}')
     if not args.build_tests:

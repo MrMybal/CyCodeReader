@@ -24,7 +24,7 @@ void Assistant::poll(){
 }
 void Assistant::openConfigured(bool restore){
     cymcp::ChatConnection connection;connection.provider_id=provider_;connection.model=model_;
-    connection.system_prompt="You assist the user inside CyCodeReader. Use Reader tools for its live documents and view state. Read current revisions before edits. Saving and destructive discards must be explicitly requested. Never replay an action after cancellation or an unknown outcome; inspect durable job receipts.";
+    connection.system_prompt="You assist the user inside CyCodeReader. Use Reader tools for its live documents and view state. Read current revisions before edits. Saving and destructive discards must be explicitly requested. Never replay an action after cancellation or an unknown outcome; inspect durable job receipts. Discover categories and functions with cy_tools_search, load only needed schemas with cy_tools_describe, and use cy_tools_execute when available to chain operations and return only useful data. For filtered results, continue cy_resources_grep using the retained URI and cursor rather than rerunning the command. Discover the AI guide and manual with view=documentation only when needed.";
     if(selected_<detected_.size()&&detected_[selected_].provider_id==provider_)connection.provider=detected_[selected_].config;
     const auto chat=settings_.value("chat",Json::object());
     if(chat.contains("command"))connection.provider.process.executable=chat.at("command").get<std::string>();
@@ -32,7 +32,10 @@ void Assistant::openConfigured(bool restore){
     connection.provider.settings["base_url"]=endpoint_;connection.provider.settings["sandbox"]="read-only";
     connection.provider.settings["tool_discovery_threshold"]=compact_?24:65536;
     if(!keyEnv_.empty()){const auto value=std::getenv(keyEnv_.c_str());connection.provider.api_key=value?value:"";}
-    connection.provider.tools=automation_.tools(allowEdits_?"chat-edit":"chat-read",compact_);
+    bool dynamicTools=false;
+    for(const auto &item:providers_->describe())if(item.at("id")==provider_)dynamicTools=item.at("available_capabilities").value("tools",false);
+    if(dynamicTools&&chat.value("attachTools",true))connection.provider.tools=automation_.tools(allowEdits_?"chat-edit":"chat-read",compact_);
+    else connection.system_prompt+=" This provider uses its own native MCP configuration. Do not claim a Reader connection exists until its configured MCP tools respond. Native MCP uses the credentials/access profile configured in the CLI, independently of this chat's edit checkbox.";
     connection.provider.approvals=cymcp::Policy::deny_all();
     if(remember_){connection.history_directory=automation_.dataDirectory()/"conversations";connection.history_id=chat.value("historyId","reader-chat");}
     connection.restore=restore;connection.context.max_bytes=contextEnabled_?size_t(std::clamp(contextKiB_,16,8192))*1024:0;

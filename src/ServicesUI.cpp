@@ -52,7 +52,9 @@ void Reader::startSdk() {
         Json settings=Json::object();
         const auto config=options_.automationConfig.empty()?profile/"settings.json":options_.automationConfig;
         if(std::filesystem::is_regular_file(config))settings=Json::parse(readTextFileBytes(config));
-        sdkConfig_=config;sdkAccessProfile_=accessProfileName(AutomationOptions::fromJson(settings).accessProfile);
+        auto automationOptions=AutomationOptions::fromJson(settings);
+        if(automationOptions.documentationDirectory.empty())automationOptions.documentationDirectory=options_.installation/"Documentation";
+        sdkConfig_=config;sdkAccessProfile_=accessProfileName(automationOptions.accessProfile);
         sdkDescriptor_=options_.automationDescriptor.empty()?profile/"connection.json":options_.automationDescriptor;
 #ifdef _WIN32
         cli_=options_.installation/"app"/"cycodereader_cli.exe";
@@ -65,7 +67,7 @@ void Reader::startSdk() {
             {std::lock_guard lock(automationMutex_);if(automationStopping_)throw cymcp::Error("Cancelled","Reader is shutting down");
              if(automationRequests_.size()>=128)throw cymcp::Error("Busy","Reader operation queue is full");automationRequests_.push_back(request);}
             return result.get();
-        },true,AutomationOptions::fromJson(settings));
+        },true,automationOptions);
         automation_->start(sdkDescriptor_);assistant_=std::make_unique<Assistant>(*automation_,settings);
         sdkError_.clear();serviceLogs_.append(cyui::LogLevel::info,"CyMCPSDK native service ready","CyMCPSDK");
     } catch(const std::exception &e){sdkError_=cymcp::redact_error_message(e.what());automation_.reset();serviceLogs_.append(cyui::LogLevel::error,sdkError_,"CyMCPSDK");}

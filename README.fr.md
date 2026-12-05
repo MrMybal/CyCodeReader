@@ -13,8 +13,8 @@
     </td>
     <td width="300" align="right" valign="top">
       <p><sub>Licence de l’application</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.fr.md"><strong>0.1.11</strong></a><br><strong>BÊTA</strong></p>
-      <p><a href="https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-win-x64-setup.exe"><strong>Installer CyCodeReader</strong></a><br><sub>Windows x64 · installateur</sub><br><a href="https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-win-x64-portable.zip">ZIP portable</a></p>
+      <p><sub>Version</sub><br><a href="VERSION.fr.md"><strong>0.1.12</strong></a><br><strong>BÊTA</strong></p>
+      <p><a href="https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.12/CyCodeReader-0.1.12-win-x64-setup.exe"><strong>Installer CyCodeReader</strong></a><br><sub>Windows x64 · installateur</sub><br><a href="https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.12/CyCodeReader-0.1.12-win-x64-portable.zip">ZIP portable</a></p>
     </td>
   </tr>
 </table>
@@ -26,9 +26,11 @@ leurs fichiers directement, les modifier avec une coloration syntaxique, cherche
 dans les documents et comparer des révisions. Construit avec CyUI, il fonctionne
 indépendamment de l’IDE CyCode.
 
-> **BÊTA · 0.1.11**
+> **BÊTA · 0.1.12**
 >
-> Les distributions Windows et Linux utilisent désormais **CyInstaller** pour les
+> CyMCPSDK **0.8.0** ajoute **Code Mode** embarqué, la découverte par catégories,
+> le grep natif paginé et l’index documentaire à la demande, activés par défaut.
+> Les distributions Windows et Linux utilisent **CyInstaller** pour les
 > mises à jour installées et portables. Le manuel bilingue complet utilise
 > **CyDoc 0.2.0**. Zig/ZON, les protections des documents et le profil MCP Free
 > sont conservés. Consultez les [notes et limites](VERSION.fr.md).
@@ -75,9 +77,9 @@ Aucun ZLS, compilateur Zig, débogueur ou service sémantique n’est fourni.
 
 ## Services natifs en 0.1.10
 
-La 0.1.11 conserve les révisions de la 0.1.10 : Core `b902736b0edb9a76365a47778af8a223d50e5b83`, CyUI
-`e8ccec0a96ed820fc46e86059e010efafcef687e` et CyMCPSDK 0.7.2
-`e562c731a146d599e3404718ea8414bb5b96b66d` (inclut `34d4bca`).
+La 0.1.12 conserve les révisions de la 0.1.10 : Core `b902736b0edb9a76365a47778af8a223d50e5b83`, CyUI
+`e8ccec0a96ed820fc46e86059e010efafcef687e` et CyMCPSDK 0.8.0
+`721df761a146d599e3404718ea8414bb5b96b66d` (inclut `34d4bca`).
 Le SDK est compilé depuis ses sources locales correspondantes, avec la révision
 GitHub officielle exacte en secours. Le MCP local choisit **Free** par défaut :
 connexion avec l’adresse copiée, sans jeton ni confirmation supplémentaire.
@@ -153,22 +155,22 @@ Voir le [guide clavier](https://mrmybal.github.io/CyCodeReader/Documentation.htm
 
 ## Installation
 
-La **0.1.11** fournit les éditions Windows 10/11 x64 et Linux Ubuntu 24.04 x64
+La **0.1.12** fournit les éditions Windows 10/11 x64 et Linux Ubuntu 24.04 x64
 (glibc 2.39). L’interface nécessite **OpenGL 3.3**. Windows inclut ses DLL MSVC ;
 Linux utilise les bibliothèques natives X11/OpenGL et libcurl de la distribution.
 
 | Système | Installation | Portable |
 | --- | --- | --- |
-| Windows x64 | [EXE hors ligne](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-win-x64-setup.exe) | [ZIP complet](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-win-x64-portable.zip) |
-| Linux x64 | [.run hors ligne](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-linux-x64-setup.run) · [.deb](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-linux-x64.deb) | [ZIP complet](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.11/CyCodeReader-0.1.11-linux-x64-portable.zip) |
+| Windows x64 | [EXE hors ligne](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.12/CyCodeReader-0.1.12-win-x64-setup.exe) | [ZIP complet](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.12/CyCodeReader-0.1.12-win-x64-portable.zip) |
+| Linux x64 | [.run hors ligne](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.12/CyCodeReader-0.1.12-linux-x64-setup.run) · [.deb](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.12/CyCodeReader-0.1.12-linux-x64.deb) | [ZIP complet](https://github.com/MrMybal/CyCodeReader/releases/download/v0.1.12/CyCodeReader-0.1.12-linux-x64-portable.zip) |
 
 Extrayez **tout** le ZIP dans un dossier accessible en écriture. Déplacez ensemble
 le programme, `_cyinstall/`, `portable.flag` et `data/`. Chaque copie portable
 utilise son propre moteur et se met à jour sur place, avec ses réglages dans
 `data/reader` et les profils/tâches dans `data/automation`.
 
-Les [notes et empreintes SHA-256](https://github.com/MrMybal/CyCodeReader/releases/tag/v0.1.11) accompagnent les fichiers.
-**CyInstaller 0.1.0** (`410d520`) utilise explicitement le mode GitHub : dépôt public
+Les [notes et empreintes SHA-256](https://github.com/MrMybal/CyCodeReader/releases/tag/v0.1.12) accompagnent les fichiers.
+**CyInstaller 0.1.1** (`410d520`) utilise explicitement le mode GitHub : dépôt public
 configuré, HTTPS et SHA-256. Il ne fournit ici ni signature Ed25519 ni signature
 Windows Authenticode. Aucune clé ni aucun jeton GitHub n’est embarqué.
 **Mises à jour → Ouvrir CyInstaller** conserve la fermeture normale avec les choix
@@ -183,7 +185,7 @@ leur déplacement nécessite une désinstallation/réinstallation contrôlée av
 conservation des données, du périmètre et de la confiance. Ne renommez pas leurs
 dossiers et ne modifiez pas les reçus. Les profils Windows restent dans
 `%LOCALAPPDATA%/CyCodeReader` et les politiques signées ne sont pas affaiblies.
-Voir le [guide](Docs/Distribution.md). Les binaires restent en **0.1.11** ; seuls
+Voir le [guide](Docs/Distribution.md). Les binaires restent en **0.1.12** ; seuls
 le paquetage et la documentation embarquée sont corrigés.
 
 Le manuel hors ligne **CyDoc 0.2.0** est inclus en anglais et français : ouvrez
@@ -255,7 +257,7 @@ conservent leurs propres conditions.
 | --- | --- | --- |
 | [CyCode Core](https://github.com/MrMybal/CyCode) | [MIT](licenses/CyCode-Core.txt) | Documents natifs, session/transport texte, processus et stockage paginé partagés. |
 | [Monocypher](https://monocypher.org/) | [BSD-2-Clause OR CC0-1.0](licenses/Monocypher.txt) | Validation des contenus natifs immuables. |
-| [CyInstaller 0.1.0](https://github.com/MrMybal/CyInstaller) | [MIT](licenses/CyInstaller-MIT.txt) | Outils de distribution séparés ; [révision verrouillée](cyinstaller-source.lock.json). |
+| [CyInstaller 0.1.1](https://github.com/MrMybal/CyInstaller) | [MIT](licenses/CyInstaller-MIT.txt) | Outils de distribution séparés ; [révision verrouillée](cyinstaller-source.lock.json). |
 | [CyUI](https://github.com/MrMybal/CyUI) | [MIT](licenses/CyUI.txt) | Interface native modulaire, éditeur de code, commandes filtrables, diagnostics et comparaisons. |
 | [Dear ImGui](https://github.com/ocornut/imgui) · [TextEditor](https://github.com/goossens/ImGuiColorTextEdit) | [MIT](licenses/DearImGui.txt) · [MIT](licenses/TextEditor.txt) | Widgets natifs et moteur d’édition unique fourni par CyUI. |
 | [SDL3](https://github.com/libsdl-org/SDL) | [zlib](licenses/SDL3.txt) | Fenêtres natives, saisie et intégration du rendu. |
@@ -263,7 +265,7 @@ conservent leurs propres conditions.
 | [Tree-sitter](https://github.com/tree-sitter/tree-sitter) | [MIT](licenses/tree-sitter.txt) | Analyse incrémentale dans l’éditeur partagé. |
 | [Grammaires Tree-sitter](https://github.com/tree-sitter) | [Rust](licenses/tree-sitter-rust.txt), [Java](licenses/tree-sitter-java.txt), [JavaScript](licenses/tree-sitter-javascript.txt), [TypeScript](licenses/tree-sitter-typescript.txt), [HTML](licenses/tree-sitter-html.txt), [CSS](licenses/tree-sitter-css.txt) · MIT | Analyseurs de langages ; conserver la notice de chaque grammaire. |
 | [Lexilla / Scintilla](https://github.com/ScintillaOrg/lexilla) · [SciTE](https://www.scintilla.org/SciTE.html) | [Lexilla](licenses/Lexilla.txt), [Scintilla](licenses/Scintilla.txt), [SciTE](licenses/SciTE-Properties.txt) | Notices permissives des lexers, en-têtes publics et mots-clés ; aucun éditeur Scintilla ou plugin binaire Notepad++ n’est lié. |
-| [CyMCPSDK 0.7.2](https://github.com/MrMybal/CyMCPSDK) | [MIT](licenses/CyMCPSDK.txt) | Chat/CLI/MCP natif des sources actuelles ; révision e562c73. |
+| [CyMCPSDK 0.8.0](https://github.com/MrMybal/CyMCPSDK) | [MIT](licenses/CyMCPSDK.txt) | Chat/CLI/MCP natif des sources actuelles ; révision 721df76. |
 | [MD4C](https://github.com/mity/md4c) · [cpp-httplib](https://github.com/yhirose/cpp-httplib) · [PicoSHA2](https://github.com/okdshin/PicoSHA2) | [MIT](licenses/MD4C.txt) · [MIT](licenses/cpp-httplib.txt) · [MIT](licenses/PicoSHA2.txt) | Markdown du chat, HTTP local du SDK et empreintes. |
 | [CyDoc](https://github.com/MrMybal/CyDoc) | [MIT](https://github.com/MrMybal/CyDoc/blob/6ddf9a582defb2f11fbb3f992afef6f98dcadc93/LICENSE) | Lecteur hors ligne embarqué avec les modules image/gallery, sans runtime Three.js. |
 | [marked](https://github.com/markedjs/marked) | [MIT](https://github.com/markedjs/marked/blob/v17.0.1/LICENSE.md) | Compilation du Markdown lors de la génération. |

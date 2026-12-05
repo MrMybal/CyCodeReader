@@ -1,5 +1,17 @@
 # Validation
 
+## 0.1.12 SDK integration — 2026-12-05
+
+Production Reader builds use CyMCPSDK 0.8.0 `721df76` (including the parallel HTTP timeout fix), Core `b29fdd9`, source API 1 and the unchanged CyUI pin. Windows and native Ubuntu 24.04 WSL builds compile the embedded QuickJS-NG Code Mode. The native-only Windows and Linux builds omit the interpreter and reject an explicit runtime request to enable it.
+
+The production CLI acceptance runs independent synthetic profiles concurrently and exercises five/six bootstrap tools, paged discovery, category counts/filters, selective schemas, documentation metadata and lazy/chunked CyDoc reads, custom formats, native grep/context/cursors without replay, UTF-8/Unicode, protected read/edit/owner controls, concurrent HTTP calls, API chains, parallel VMs/Promise.all, cancellation and no mutation replay after errors. Both Windows and Linux pass the Code Mode matrix. The native-only Windows/Linux matrices and seven existing CLI/MCP workflows on both platforms also pass. No provider login, paid inference, visible desktop acceptance or Android Reader runtime is implied.
+
+The optional instrumented Windows CLI links one shared CyInsightLib 0.1.1 runtime. An app-owned session outlives services and workers; static host/SDK names are recorded. The UTF-8 capture-path check passes, and synthetic argument/script/link/result sentinels are absent from capture bytes. Normal release builds leave instrumentation off and open no capture. This check is not an exhaustive audit of every third-party trace path.
+
+The actual Windows/Linux setup and portable payloads pass isolated default/custom Unicode destination checks, upgrade from 0.1.11, installed CLI fingerprint/default-documentation checks, verification and data-preserving uninstall. Archives, Debian metadata, embedded setup payloads and update hashes are checked. Gitleaks reports no findings in the source snapshot or extracted Windows/Linux deliverables, including executable strings. No graphical startup is performed in this matrix.
+
+Packaging and final release verification records remain private under runtime/records/release-0.1.12; they are not shipped in the application or used as evidence for unexecuted platform checks.
+
 ## 0.1.11 installation-folder packaging correction — 2026-11-29
 
 CyInstaller main integration instructions at `d0d6ae2` correct the earlier

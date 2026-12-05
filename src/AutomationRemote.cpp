@@ -32,7 +32,7 @@ void Automation::connectRemotes(const Json &configured,const cymcp::Cancellation
             };
             std::lock_guard lock(contractsMutex_);contracts_[op.name]={{"permissions",{"remote.execute"}},{"readOnly",false}};
             // Remote handlers still pass through canonical permission checks.
-            registry_->add(std::move(op));
+            registry_->add(std::move(op));addDiscovery(identity);
         }
         remotes_.push_back(std::move(client));
     }

@@ -10,14 +10,17 @@ Dependencies retain their own licenses and copyright notices.
 | JetBrains Mono Regular 2.304 | SIL OFL 1.1 | https://github.com/JetBrains/JetBrainsMono/tree/v2.304 |
 | CyCode Core | MIT | https://github.com/MrMybal/CyCode (core-source.lock.json) |
 | Monocypher 4.0.3 | BSD-2-Clause OR CC0-1.0 | https://monocypher.org/ |
-| CyInstaller 0.1.0 (separate installer/updater) | MIT | https://github.com/MrMybal/CyInstaller (cyinstaller-source.lock.json) |
+| CyInstaller 0.1.1 (separate installer/updater) | MIT | https://github.com/MrMybal/CyInstaller (cyinstaller-source.lock.json) |
+| QuickJS-NG 0.18.0 | MIT | https://github.com/quickjs-ng/quickjs/tree/d7215b0ad3fc2c562e8317fd9bca058fd4863804 (embedded Code Mode) |
+| libcurl | curl license | https://curl.se/ (SDK HTTP/HTTPS) |
+| CyInsightLib 0.1.1 | MIT | https://github.com/MrMybal/CyInsightLib/tree/bc844721f2c1be0d037cc506be4f7d0d921329a4 (optional profiling) |
 | CyUI | MIT | https://github.com/MrMybal/CyUI (editor/cyui-source.lock.json) |
 | Dear ImGui | MIT | https://github.com/ocornut/imgui |
 | TextEditor | MIT | https://github.com/goossens/ImGuiColorTextEdit (bundled by pinned CyUI) |
 | Tree-sitter and Rust/Java/JS/TS/HTML/CSS grammars | MIT | https://github.com/tree-sitter |
 | SDL3 | zlib | https://github.com/libsdl-org/SDL |
 | nlohmann/json | MIT | https://github.com/nlohmann/json |
-| CyMCPSDK 0.7.2 | MIT | Reviewed local SDK source snapshot; Core/Platform/Http/MCP/AI/ChatUI |
+| CyMCPSDK 0.8.0 | MIT | Reviewed local SDK source snapshot; Core/Platform/Http/MCP/AI/ChatUI |
 
 Notices are preserved in licenses/. Exact source revisions and SHA-256 archive
 hashes are in dependencies.lock.json; the immutable CyUI Git revision is in
@@ -57,3 +60,5 @@ CyInstaller is built separately with its own pinned dependencies. Reader preserv
 CyInstaller MIT license in licenses/CyInstaller-MIT.txt and its compiled-engine
 dependency notices in licenses/CyInstaller/. JetBrains Mono is covered by the
 existing OFL notice. The engine uses a separate pinned CyUI build.
+
+Code Mode links the interpreter core statically; no QuickJS CLI, Node.js or JavaScript runtime DLL is distributed. Preserve licenses/QuickJS-NG.txt and licenses/curl.txt. Optional profiling uses one shared CyInsightLib runtime per process and retains licenses/CyInsightLib.txt; captures start only at the application’s explicit request.

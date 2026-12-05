@@ -1,0 +1,10 @@
+{
+  "accessProfile": "free",
+  "compact": true,
+  "codeMode": true,
+  "codeModeWorkers": 1,
+  "documentation": {
+    "enabled": true
+  },
+  "resources": true
+}

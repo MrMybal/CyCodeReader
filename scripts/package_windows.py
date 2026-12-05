@@ -41,7 +41,7 @@ def allowed(name):
         if stem in {'CON', 'PRN', 'AUX', 'NUL'} or re.fullmatch(r'(COM|LPT)[0-9]', stem):
             return False
     return (name in {'CyCodeReader.exe', 'CyCodeReader', 'portable.flag',
-                     'installed.flag', 'package-files.json', 'LICENSE', 'COPYRIGHT',
+                     'installed.flag', 'package-files.json', 'LICENSE', 'COPYRIGHT', 'libCyInsightLib.so',
                      'THIRD_PARTY_NOTICES.md'} or
             (len(parts) == 1 and name.endswith('.dll')) or
             (len(parts) > 1 and parts[0] in {'locales', 'licenses', 'plugins', 'app', 'help', 'Documentation'}) or
@@ -123,7 +123,7 @@ def main():
     parser.add_argument('--build', type=Path, default=ROOT / 'runtime/build-cyinstaller-vs')
     parser.add_argument('--configuration', default='Release')
     parser.add_argument('--output', type=Path, default=ROOT / 'runtime/releases/0.1.11-win')
-    parser.add_argument('--engine', type=Path, default=ROOT / 'runtime/tools/cyinstaller-410d520/win-x64')
+    parser.add_argument('--engine', type=Path, default=ROOT / 'runtime/build-cyinstaller-source-vs/bin/Release')
     parser.add_argument('--previous', type=Path)
     parser.add_argument('--require-public-updates', action='store_true')
     args = parser.parse_args()

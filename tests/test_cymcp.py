@@ -133,7 +133,7 @@ def main():
             session=headers.get('Mcp-Session-Id');assert session
             def mcp(method,params=None,role='edit'):
                 return request(ep,role,{'jsonrpc':'2.0','id':2,'method':method,'params':params or {}},True,session)[0]
-            tools=mcp('tools/list')['result']['tools'];assert len(tools)==5
+            tools=mcp('tools/list')['result']['tools'];assert len(tools) in (5,6);assert {'cy_tools_search','cy_tools_describe','cy_tools_call','cy_resources_read','cy_resources_grep'} <= {t['name'] for t in tools}
             result=mcp('tools/call',{'name':'cy_tools_call','arguments':{'name':'documents_read','arguments':{'id':doc['id']}}})['result'];assert not result['isError'],result
             uri=result['structuredContent']['resource']['uri']
             assert call('automation_status')['resourceStorage']['disk_bytes']>1024*1024
@@ -145,7 +145,7 @@ def main():
             recovered=json.loads(''.join(chunks));assert recovered['text']==text
             assert resource(uri,'read')['isError']
             snapshots=mcp('resources/list')['result']['resources'];assert snapshots
-            snapshot=snapshots[0]['uri']
+            snapshot=next(item['uri'] for item in snapshots if item['uri'].startswith('reader://documents/'))
             updated=call('documents_replace',{'id':doc['id'],'expectedRevision':doc['revision'],'text':'changed\n'})
             assert updated['text']=='changed\n'
             assert mcp('resources/read',{'uri':snapshot}).get('error'), 'stale snapshot must be invalidated'
